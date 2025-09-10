@@ -1,16 +1,15 @@
-import styled from "styled-components";
+import Layout from '@/components/layout';
+import RouletteHeader from '@/components/rouletteHeader';
+import dynamic from 'next/dynamic';
+
+// SSR 비활성화로 동적 import
+const Roulette = dynamic(() => import('@/components/roulette'), { ssr: false });
 
 export default function Home() {
-  return (
-    <HomeWrapper>
-      <h1>Hello World</h1>
-    </HomeWrapper>
-  );
+    return (
+        <Layout>
+            <RouletteHeader />
+            <Roulette />
+        </Layout>
+    );
 }
-
-const HomeWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-`;
