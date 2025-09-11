@@ -34,7 +34,7 @@ const Wrap = styled.div`
     border-radius: 50%;
     border: 8px solid ${COLOR_SCALE.GREEN[900]};
     box-shadow: 0 4px 24px 0 ${COLOR_SCALE.GRAY[200]};
-
+    box-sizing: border-box;
     @media (max-width: ${BREAKPOINT.SM}) {
         max-width: 90vw;
     }
@@ -75,6 +75,12 @@ const Pointer = styled.div`
     border-top-right-radius: 36px;
     border-top-left-radius: 36px;
     z-index: 3;
+    @media (max-width: ${BREAKPOINT.SM}) {
+        border-left-width: 16px;
+        border-right-width: 16px;
+        border-top-width: 40px;
+        top: -14px;
+    }
 `;
 
 // 가중치 배열을 받아, 각 가중치에 비례해 랜덤 인덱스를 반환하는 함수
