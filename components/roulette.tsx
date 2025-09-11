@@ -183,13 +183,13 @@ export default function Roulette({
                 viewBox={`0 0 ${SIZE} ${SIZE}`}
                 width="100%"
                 height="100%"
+                // Safari 중심 고정
+                transform-box="fill-box"
+                transform-origin="50% 50%"
                 style={{
                     transform: `rotate(${angle}deg)`,
                     transition: spinning ? 'transform 4s cubic-bezier(.19,.93,.29,1)' : 'none',
                     borderRadius: '50%',
-                    // Safari 중심 고정
-                    transformBox: 'fill-box' as any,
-                    transformOrigin: '50% 50%',
                 }}
             >
                 {/* 파이 섹션 */}
