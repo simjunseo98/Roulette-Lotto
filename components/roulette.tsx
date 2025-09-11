@@ -2,25 +2,27 @@ import React, { useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { COLOR_SCALE } from '@/constants/color';
 import BREAKPOINT from '@/constants/breakPoint';
-import Image from 'next/image';
 
 // 지오메트리 상수 타입지정
 type Segment = { label: string; color: string; weight?: number };
 
-// 데이터랑 지오메트리 상수 설정 width로 확률 조정
+// 룰렛의 각 섹터별 데이터, width로 당첨 확률 조정
 const DEFAULT_SEGMENTS: Segment[] = [
     { label: '꽝', color: COLOR_SCALE.WHITE, weight: 45 },
-    { label: '1,000P', color: COLOR_SCALE.MAIN[100], weight: 10 },
-    { label: '10,000P', color: COLOR_SCALE.WHITE, weight: 1 },
-    { label: '2,000P', color: COLOR_SCALE.MAIN[100], weight: 5 },
-    { label: '5P', color: COLOR_SCALE.WHITE, weight: 30 },
-    { label: '5,000P', color: COLOR_SCALE.MAIN[100], weight: 9 },
+    { label: '1,000P\n 포인트', color: COLOR_SCALE.MAIN[100], weight: 10 },
+    { label: '10,000P\n 포인트', color: COLOR_SCALE.WHITE, weight: 0.01 },
+    { label: '2,000P\n 포인트', color: COLOR_SCALE.MAIN[100], weight: 0.9 },
+    { label: '5P\n 포인트', color: COLOR_SCALE.WHITE, weight: 44 },
+    { label: '5,000P\n 포인트', color: COLOR_SCALE.MAIN[100], weight: 0.09 },
 ];
 
-//SVG 좌표계 계산 고정.
+//SVG 좌표계 계산 고정.(룰렛)
 const SIZE = 300; // 렌더링 기본 사이즈
 const RADIUS = SIZE / 2;
 const CENTER = RADIUS;
+
+// 12시 포인터 보정값 (90°) svg는 3시 방향이 0°이기 때문에 조정.
+const POINTER_OFFSET = 90;
 
 const Wrap = styled.div`
     position: relative;
@@ -75,57 +77,109 @@ const Pointer = styled.div`
     z-index: 3;
 `;
 
+// 가중치 배열을 받아, 각 가중치에 비례해 랜덤 인덱스를 반환하는 함수
 function weightedPick(weights: number[]) {
+    //reduce로 전체 합 구하는 부분
     const total = weights.reduce((a, b) => a + b, 0);
+    //0 과 1 사이의 난수를 뽑아 total을 곱해서 0 <= r < total 범위 만들어 r 뽑기.
     const r = Math.random() * total;
+    //누적합 담을 변수
     let acc = 0;
+    //i를 계속 증가시켜 r이 acc보다 작거나 같아지는 순간의 i를 반환.
     for (let i = 0; i < weights.length; i++) {
         acc += weights[i];
         if (r <= acc) return i;
     }
+    //fallback 용
     return weights.length - 1;
 }
 
 export default function Roulette({
+    //외부에서 받은 props 데이터를 필요한 것만 꺼내서 타입지정해주는 로직.
+    //segments(섹터 배열) 기본값 설정.
+    //onResult (결과 콜백 함수)
     segments = DEFAULT_SEGMENTS,
     onResult,
 }: {
     segments?: Segment[];
-    onResult?: (label: string, index: number) => void;
+    onResult?: (result: { index: number; label: string; segment: Segment }) => void;
 }) {
-    const [angle, setAngle] = useState(0);
-    const [spinning, setSpinning] = useState(false);
-    const SECTOR_ANGLE = 360 / segments.length;
+    const [angle, setAngle] = useState(0); // 회전 각도 상태관리
+    const [spinning, setSpinning] = useState(false); //회전 여부 관리
+    const SECTOR_ANGLE = 360 / segments.length; //원을 섹터 수로 나눈 각도
 
+    //각 segments의 weight만 모아서 배열로 생성, useMemo로 캐시화 하여 성능 최적화
     const weights = useMemo(() => segments.map((s) => s.weight ?? 1), [segments]);
+
+    //onTransitionEnd 기반 수정
+    const svgRef = useRef<SVGSVGElement | null>(null);
+
+    // 디버깅용 인덱스 저장 ref
+    const pendingRef = useRef<{ prizeIndex: number } | null>(null);
 
     const spin = () => {
         if (spinning) return;
         setSpinning(true);
 
-        // 가중치 기반 당첨 인덱스
+        // 당첨 인덱스
         const prizeIndex = weightedPick(weights);
 
-        // 포인터는 12시 방향. 섹터 중앙이 포인터와 만나게 보정(-SECTOR_ANGLE/2).
-        // 랜덤 오프셋으로 결과 위치가 살짝 달라 보이도록(시각적 다양성)
-        const jitter = (Math.random() - 0.5) * (SECTOR_ANGLE * 0.2);
+        // 당첨된 난수 값의 변화를 줘서 자연스러운 효과 연출용
+        const jitter = (Math.random() - 0.5) * (SECTOR_ANGLE * 0.05);
 
-        const base = 360 * 3; // 회전 횟수 조절
-        const target = base + (360 - (prizeIndex * SECTOR_ANGLE + SECTOR_ANGLE / 2 + jitter));
-
+        //포인터 오프셋을 추가하여 인덱스 값이랑 맞게 조정.
+        const base = 360 * 4; // 회전 횟수 조절
+        const sectorCenter = prizeIndex * SECTOR_ANGLE + SECTOR_ANGLE / 2 + jitter; // 당첨 섹터의 중앙 각도 + 약간의 랜덤값
+        const normalizedCurrent = ((angle % 360) + 360) % 360; // 현재 각도를 0~360 사이로 정규화
+        //현재 위치에서 목표 섹터가 12시 방향에 오도록 추가할 각도 계산
+        const target = base + (360 - sectorCenter - jitter - POINTER_OFFSET - normalizedCurrent);
         setAngle((prev) => prev + target);
 
-        // 애니메이션 시간은 CSS와 맞춤.
-        setTimeout(() => {
-            setSpinning(false);
-            onResult?.(segments[prizeIndex].label, prizeIndex);
-        }, 4100);
+        // 결과 데이터를 보관
+        pendingRef.current = { prizeIndex };
     };
 
+    // 트랜지션 완료 핸들러
+    const handleTransitionEnd: React.TransitionEventHandler<SVGSVGElement> = (e) => {
+        // transform 트랜지션만, 그리고 SVG 자기 자신만
+        if (e.target !== svgRef.current) return;
+        if (e.propertyName !== 'transform') return;
+        if (!spinning) return;
+
+        const finalAngle = angle; // 이미 최신 상태로 반영된 값
+
+        // 실 인덱스 계산(보정 포함)
+        const normalized = ((finalAngle % 360) + 360) % 360; //각도 정규화
+        const pointerAngle = (360 - normalized - POINTER_OFFSET + 360) % 360; // 포인터가 가리키는 실제 각도
+        const EPS = 1e-6; // 소수점 오차 방지
+
+        // 보여지는 결과를 담은 인덱스
+        const realIndex = Math.floor((pointerAngle + EPS) / SECTOR_ANGLE) % segments.length;
+
+        // 디버깅 전용: 처음 뽑은 값과 화면 결과 비교
+        if (pendingRef.current && pendingRef.current.prizeIndex !== realIndex) {
+            console.warn('Index mismatch', {
+                prizeIndex: pendingRef.current.prizeIndex,
+                realIndex,
+            });
+        }
+        // 정리
+        pendingRef.current = null;
+
+        setSpinning(false);
+
+        onResult?.({
+            index: realIndex,
+            label: segments[realIndex].label,
+            segment: segments[realIndex],
+        });
+    };
     return (
         <Wrap aria-live="polite">
-            <Pointer>{/* <Image src="/pointer.svg" alt="Pointer" width={64} height={64} /> */}</Pointer>
+            <Pointer />
             <svg
+                ref={svgRef}
+                onTransitionEnd={handleTransitionEnd}
                 viewBox={`0 0 ${SIZE} ${SIZE}`}
                 width="100%"
                 height="100%"
@@ -160,6 +214,8 @@ export default function Roulette({
                     const a = (i + 0.5) * SECTOR_ANGLE;
                     const x = CENTER + RADIUS * 0.65 * Math.cos((Math.PI * a) / 180);
                     const y = CENTER + RADIUS * 0.65 * Math.sin((Math.PI * a) / 180);
+                    // 줄바꿈 분리
+                    const [main, sub] = s.label.split('\n').map((str) => str.trim());
                     return (
                         <text
                             key={i}
@@ -167,11 +223,19 @@ export default function Roulette({
                             y={y}
                             textAnchor="middle"
                             dominantBaseline="middle"
-                            fontSize="16"
-                            fill={COLOR_SCALE.GREEN[900]}
+                            fontSize="22"
+                            fill={COLOR_SCALE.GRAY[900]}
                             style={{ fontWeight: 700 }}
+                            transform={`rotate(${a + 90} ${x} ${y})`}
                         >
-                            {s.label}
+                            <tspan x={x} dy="0">
+                                {main}
+                            </tspan>
+                            {sub && (
+                                <tspan x={x} dy="2em" fill={COLOR_SCALE.GRAY[400]} fontSize="10" fontWeight="500">
+                                    {sub}
+                                </tspan>
+                            )}
                         </text>
                     );
                 })}

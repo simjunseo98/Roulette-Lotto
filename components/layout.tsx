@@ -27,7 +27,7 @@ const Main = styled.main`
     padding: 0;
     box-sizing: border-box;
     background: ${COLOR_SCALE.MAIN[100]};
-    background-image: url('/image/background.png');
+    background-image: url('/images/background.png');
     background-size: cover;
     background-position: bottom center;
     background-repeat: no-repeat;

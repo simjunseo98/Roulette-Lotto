@@ -1,7 +1,7 @@
-import BREAKPOINT from "@/constants/breakPoint";
-import { COLOR_SCALE } from "@/constants/color";
-import { createGlobalStyle } from "styled-components";
-import reset from "styled-reset";
+import BREAKPOINT from '@/constants/breakPoint';
+import { COLOR_SCALE } from '@/constants/color';
+import { createGlobalStyle } from 'styled-components';
+import reset from 'styled-reset';
 
 // GlobalStyles 설정
 const GlobalStyles = createGlobalStyle` 
@@ -72,6 +72,10 @@ const GlobalStyles = createGlobalStyle`
     body {
       padding: 0;
       margin: 0;
+      //마우스 드래그 방지
+      user-select: none;
+      -webkit-user-select: none;
+    -ms-user-select: none;
     }
     html {
       font-size: 62.5%; //10px

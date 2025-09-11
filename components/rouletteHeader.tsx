@@ -35,7 +35,7 @@ const HeaderWrapper = styled.section`
     margin: 0 auto;
     box-sizing: border-box;
     word-break: keep-all;
-    background-image: url('/image/backgroundtop.png');
+    background-image: url('/images/backgroundtop.png');
     background-size: cover;
     background-position: bottom center;
     background-repeat: no-repeat;
