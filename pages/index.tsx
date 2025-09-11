@@ -1,5 +1,5 @@
 import Layout from '@/components/layout';
-import ResultModal from '@/components/ResultModal';
+import ResultModal from '@/components/resultModal';
 import RouletteHeader from '@/components/rouletteHeader';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
