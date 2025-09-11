@@ -101,7 +101,8 @@ const GlobalStyles = createGlobalStyle`
       font-style: normal;
     }
     body ul, body li {
-      list-style: none;
+      // 잠시 해제
+      /* list-style: none; */
     }
     //icon용
     body i {

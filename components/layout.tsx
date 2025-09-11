@@ -2,15 +2,15 @@ import { ReactNode } from 'react';
 import styled from 'styled-components';
 import BREAKPOINT from '@/constants/breakPoint';
 import { COLOR_SCALE } from '@/constants/color';
+import RouletteFooter from './roulletteFooter';
 
 type Props = {
     children: ReactNode;
 };
 
 const Wrapper = styled.div`
-    min-height: 120vh;
     height: auto;
-    width: 100vw;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -34,7 +34,7 @@ const Main = styled.main`
 
     @media (max-width: ${BREAKPOINT.SM}) {
         max-width: 120vw;
-        padding: 0 0 16px 0;
+        padding: 0 0 16x 0;
         background-size: cover;
         background-position: bottom center;
     }
@@ -44,6 +44,7 @@ const Layout = ({ children }: Props) => {
     return (
         <Wrapper>
             <Main>{children}</Main>
+            <RouletteFooter />
         </Wrapper>
     );
 };
