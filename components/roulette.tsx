@@ -187,67 +187,78 @@ export default function Roulette({
                 ref={svgRef}
                 onTransitionEnd={handleTransitionEnd}
                 viewBox={`0 0 ${SIZE} ${SIZE}`}
-                width="100%"
-                height="100%"
-                // Safari 중심 고정
-                transform-box="fill-box"
-                transform-origin="50% 50%"
+                preserveAspectRatio="xMidYMid meet"
                 style={{
-                    transform: `rotate(${angle}deg)`,
-                    transition: spinning ? 'transform 4s cubic-bezier(.19,.93,.29,1)' : 'none',
+                    display: 'block',
+                    width: '100%',
+                    height: 'auto',
                     borderRadius: '50%',
                 }}
             >
-                {/* 파이 섹션 */}
-                {segments.map((s, i) => {
-                    const start = i * SECTOR_ANGLE;
-                    const end = (i + 1) * SECTOR_ANGLE;
-                    const x1 = CENTER + RADIUS * Math.cos((Math.PI * start) / 180);
-                    const y1 = CENTER + RADIUS * Math.sin((Math.PI * start) / 180);
-                    const x2 = CENTER + RADIUS * Math.cos((Math.PI * end) / 180);
-                    const y2 = CENTER + RADIUS * Math.sin((Math.PI * end) / 180);
-                    const largeArc = SECTOR_ANGLE > 180 ? 1 : 0;
-                    return (
-                        <path
-                            key={i}
-                            d={`M${CENTER},${CENTER} L${x1},${y1} A${RADIUS},${RADIUS} 0 ${largeArc} 1 ${x2},${y2} Z`}
-                            fill={s.color}
-                            stroke={COLOR_SCALE.GRAY[300]}
-                            strokeWidth="2"
-                        />
-                    );
-                })}
+                {/*  회전은 g에만 적용, 기준은 viewBox + px 중심 고정 */}
+                <g
+                    style={{
+                        transform: `rotate(${angle}deg)`,
+                        transition: spinning ? 'transform 4s cubic-bezier(.19,.93,.29,1)' : 'none',
+                        transformOrigin: `${CENTER}px ${CENTER}px`, // px 좌표로 정확히 중앙
+                        transformBox: 'view-box' as any, // viewBox 기준
+                        willChange: 'transform',
+                    }}
+                >
+                    {/* ios 환경에서 bbox를 viewBox로 고정하기 위한 투명 사각형 (라벨이 bbox를 늘리지 못하게) */}
+                    <rect x="0" y="0" width={SIZE} height={SIZE} fill="transparent" pointerEvents="none" />
 
-                {/* 라벨 */}
-                {segments.map((s, i) => {
-                    const a = (i + 0.5) * SECTOR_ANGLE;
-                    const x = CENTER + RADIUS * 0.65 * Math.cos((Math.PI * a) / 180);
-                    const y = CENTER + RADIUS * 0.65 * Math.sin((Math.PI * a) / 180);
-                    // 줄바꿈 분리
-                    const [main, sub] = s.label.split('\n').map((str) => str.trim());
-                    return (
-                        <text
-                            key={i}
-                            x={x}
-                            y={y}
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            fontSize="22"
-                            fill={COLOR_SCALE.GRAY[900]}
-                            style={{ fontWeight: 700 }}
-                            transform={`rotate(${a + 90} ${x} ${y})`}
-                        >
-                            <tspan x={x} dy="0">
-                                {main}
-                            </tspan>
-                            {sub && (
-                                <tspan x={x} dy="2em" fill={COLOR_SCALE.GRAY[400]} fontSize="10" fontWeight="500">
-                                    {sub}
+                    {/* 파이 섹션 */}
+                    {segments.map((s, i) => {
+                        const start = i * SECTOR_ANGLE;
+                        const end = (i + 1) * SECTOR_ANGLE;
+                        const x1 = CENTER + RADIUS * Math.cos((Math.PI * start) / 180);
+                        const y1 = CENTER + RADIUS * Math.sin((Math.PI * start) / 180);
+                        const x2 = CENTER + RADIUS * Math.cos((Math.PI * end) / 180);
+                        const y2 = CENTER + RADIUS * Math.sin((Math.PI * end) / 180);
+                        const largeArc = SECTOR_ANGLE > 180 ? 1 : 0;
+                        return (
+                            <path
+                                key={i}
+                                d={`M${CENTER},${CENTER} L${x1},${y1} A${RADIUS},${RADIUS} 0 ${largeArc} 1 ${x2},${y2} Z`}
+                                fill={s.color}
+                                stroke={COLOR_SCALE.GRAY[300]}
+                                strokeWidth="2"
+                            />
+                        );
+                    })}
+
+                    {/* 라벨 */}
+                    {segments.map((s, i) => {
+                        const a = (i + 0.5) * SECTOR_ANGLE;
+                        const x = CENTER + RADIUS * 0.65 * Math.cos((Math.PI * a) / 180);
+                        const y = CENTER + RADIUS * 0.65 * Math.sin((Math.PI * a) / 180);
+                        const [main, sub] = s.label.split('\n').map((str) => str.trim());
+                        return (
+                            <text
+                                key={i}
+                                x={x}
+                                y={y}
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                fontSize="22"
+                                fill={COLOR_SCALE.GRAY[900]}
+                                pointerEvents="none" // 안전망
+                                style={{ fontWeight: 700 }}
+                                transform={`rotate(${a + 90} ${x} ${y})`}
+                            >
+                                <tspan x={x} dy="0">
+                                    {main}
                                 </tspan>
-                            )}
-                        </text>
-                    );
-                })}
+                                {sub && (
+                                    <tspan x={x} dy="2em" fill={COLOR_SCALE.GRAY[400]} fontSize="10" fontWeight="500">
+                                        {sub}
+                                    </tspan>
+                                )}
+                            </text>
+                        );
+                    })}
+                </g>
             </svg>
 
             <StartBtn onClick={spin} disabled={spinning}>

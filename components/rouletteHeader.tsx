@@ -41,7 +41,7 @@ const HeaderWrapper = styled.section`
     background-repeat: no-repeat;
     @media (max-width: ${BREAKPOINT.SM}) {
         max-width: 120vw;
-        padding: 0 0 16px 0;
+        padding: 24px 0 10px;
         background-size: contain;
         background-position: bottom center;
     }
@@ -128,20 +128,6 @@ const MainTitle = styled.h1`
         gap: 0;
         @media (max-width: ${BREAKPOINT.SM}) {
             font-size: 64px;
-        }
-    }
-    & .rouletteIcon {
-        animation: spin 2s linear infinite;
-        @keyframes spin {
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        margin: 0;
-        padding: 0;
-
-        @media (max-width: ${BREAKPOINT.SM}) {
         }
     }
 `;
