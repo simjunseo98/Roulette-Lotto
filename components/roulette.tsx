@@ -187,6 +187,9 @@ export default function Roulette({
                     transform: `rotate(${angle}deg)`,
                     transition: spinning ? 'transform 4s cubic-bezier(.19,.93,.29,1)' : 'none',
                     borderRadius: '50%',
+                    // Safari 중심 고정
+                    transformBox: 'fill-box' as any,
+                    transformOrigin: '50% 50%',
                 }}
             >
                 {/* 파이 섹션 */}
