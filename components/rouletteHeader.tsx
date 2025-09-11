@@ -17,7 +17,7 @@ const RouletteHeader = () => {
             <h2 className="title">매일 하루 단 한 번!</h2>
             <MainTitle>
                 <span className="mainTitle">도전 </span>
-                <Image src="/roulette-icon.png" width={100} height={120} className="rouletteIcon" alt=""></Image>
+                <Image src="/icons/roulette-icon.png" width={100} height={120} className="rouletteIcon" alt=""></Image>
                 <span className="mainTitle">룰렛</span>
             </MainTitle>
             <p className="subTitle">룰렛 돌리고 최대 1만 포인트 받기!</p>
