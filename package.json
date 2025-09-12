@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "canvas-confetti": "^1.9.3",
+    "framer-motion": "^12.23.12",
     "next": "14.2.32",
     "react": "^18",
     "react-custom-roulette": "^1.4.1",
@@ -17,6 +19,7 @@
     "styled-reset": "^5.0.0"
   },
   "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
