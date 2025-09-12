@@ -174,7 +174,7 @@ export default function Roulette({
     const bounceLoop = async () => {
       while (isBouncing && bounceIndex < bounceTimings.length) {
         await pointerCtrl.start({
-          rotate: [0, 18, -6, 0],
+          rotate: [0, -6, 12, 0],
           transition: { duration: bounceTimings[bounceIndex] / 1000, ease: 'easeInOut' },
         });
         bounceIndex++;
