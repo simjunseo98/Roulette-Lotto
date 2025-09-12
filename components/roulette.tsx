@@ -1,9 +1,7 @@
-'use client';
-
 import React, { useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { motion, useAnimationControls } from 'framer-motion';
-import { fireConfetti } from '@/utills/confetti';
+import { fireConfetti, fireRainConfetti } from '@/utils/confetti';
 import { COLOR_SCALE } from '@/constants/color';
 import BREAKPOINT from '@/constants/breakPoint';
 
@@ -71,10 +69,6 @@ const StartBtn = styled.button<{ disabled?: boolean }>`
 `;
 
 const Pointer = styled.div`
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
   width: 0;
   height: 0;
   border-left: 24px solid transparent;
@@ -82,7 +76,6 @@ const Pointer = styled.div`
   border-top: 54px solid ${COLOR_SCALE.GRAY[500]};
   border-top-right-radius: 36px;
   border-top-left-radius: 36px;
-  z-index: 3;
   @media (max-width: ${BREAKPOINT.SM}) {
     border-left-width: 16px;
     border-right-width: 16px;
@@ -151,6 +144,8 @@ export default function Roulette({
     return OFFSET_MODE === 'edge' ? sampleEdge() : sampleUniform();
   };
 
+  // 바운스 타이밍 배열 (ms 단위, 감속 느낌에 맞게 조정)
+  const bounceTimings = [80, 80, 90, 100, 110, 120, 140, 160, 200, 250, 320, 400];
   const spin = async () => {
     //중복 방지
     if (spinning) return;
@@ -173,18 +168,22 @@ export default function Roulette({
     // 오버슈트는 시각 효과만 (최종 각도는 finalAngle)
     const overshoot = 1 + Math.random() * 5;
     const midAngle = finalAngle + overshoot;
+    // 바운스 루프
+    let bounceIndex = 0;
+    let isBouncing = true;
+    const bounceLoop = async () => {
+      while (isBouncing && bounceIndex < bounceTimings.length) {
+        await pointerCtrl.start({
+          rotate: [0, 18, -6, 0],
+          transition: { duration: bounceTimings[bounceIndex] / 1000, ease: 'easeInOut' },
+        });
+        bounceIndex++;
+      }
+    };
+    // 바운스 시작 (비동기)
+    bounceLoop();
 
-    // 4) 포인터: 스핀 중 바운스 반복
-    pointerCtrl.start({
-      rotate: [0, 0.3, -0.1, 0],
-      transition: {
-        duration: 0.28,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-    });
-
-    // 5) 휠: 감속 → 오버슈트 지점
+    // 4) 휠: 감속 → 오버슈트 지점
     await wheelCtrl.start({
       rotate: midAngle,
       transition: {
@@ -192,7 +191,17 @@ export default function Roulette({
         ease: [0.12, 0.9, 0.24, 1],
       },
     });
-
+    // 바운스 종료
+    isBouncing = false;
+    // // 5) 포인터: 스핀 중 바운스 반복
+    // pointerCtrl.start({
+    //   rotate: [0, 12, -6, 0],
+    //   transition: {
+    //     duration: 0.32,
+    //     repeat: Infinity,
+    //     ease: 'easeInOut',
+    //   },
+    // });
     // 6) 휠: 스프링 복귀(오버슈트 → 착지)
     await wheelCtrl.start({
       rotate: finalAngle,
@@ -202,7 +211,6 @@ export default function Roulette({
         damping: 12,
       },
     });
-
     // 7) 포인터 바운스 정지/원위치
     await pointerCtrl.start({
       rotate: 0,
@@ -212,15 +220,30 @@ export default function Roulette({
     // 8) 결과 계산 (보정 동일)
     const normalized = ((finalAngle % 360) + 360) % 360;
     const pointerAngle = (360 - normalized - POINTER_OFFSET + 360) % 360;
-    const EPS = 1e-6;
-    const realIndex = Math.floor((pointerAngle + EPS) / SECTOR_ANGLE) % segments.length;
+    const EPS = 1e-6; // 소수점 오차 방지
+    const realIndex = Math.floor((pointerAngle + EPS) / SECTOR_ANGLE) % segments.length; // 최종 인덱스
 
     // 9) 상태 정리 + 컨페티 + 콜백
     lastAngleRef.current = finalAngle;
     setAngle(finalAngle);
     setSpinning(false);
 
-    fireConfetti();
+    const isLose = /꽝/.test(segments[realIndex].label);
+
+    if (isLose) {
+      // 비 내리는 컨페티
+      fireRainConfetti({
+        duration: 1600,
+        colors: [COLOR_SCALE.GRAY[400], COLOR_SCALE.BLUE[100], COLOR_SCALE.GRAY[300]],
+        scalar: 0.8,
+      });
+    } else {
+      // 승리 컨페티
+      fireConfetti({
+        colors: [COLOR_SCALE.MAIN[100], COLOR_SCALE.GREEN[700], COLOR_SCALE.WHITE],
+      });
+    }
+
     onResult?.({
       index: realIndex,
       label: segments[realIndex].label,
@@ -234,8 +257,14 @@ export default function Roulette({
       <motion.div
         style={{
           position: 'absolute',
-          inset: 0,
+          left: '44%',
+          top: '-30px',
+          transform: 'translateX(-50%)',
+          zIndex: 3,
           pointerEvents: 'none',
+          width: '0',
+          height: '0',
+          transformOrigin: '0% 50%',
         }}
         animate={pointerCtrl}
       >
