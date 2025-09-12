@@ -146,9 +146,8 @@ export default function Roulette({
     };
 
     // 트랜지션 완료 핸들러
-    const handleTransitionEnd: React.TransitionEventHandler<SVGSVGElement> = (e) => {
-        // transform 트랜지션만, 그리고 SVG 자기 자신만
-        if (e.target !== svgRef.current) return;
+    const handleTransitionEnd: React.TransitionEventHandler<SVGGElement> = (e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.propertyName !== 'transform') return;
         if (!spinning) return;
 
@@ -185,7 +184,6 @@ export default function Roulette({
             <Pointer />
             <svg
                 ref={svgRef}
-                onTransitionEnd={handleTransitionEnd}
                 viewBox={`0 0 ${SIZE} ${SIZE}`}
                 preserveAspectRatio="xMidYMid meet"
                 style={{
@@ -195,7 +193,7 @@ export default function Roulette({
                     borderRadius: '50%',
                 }}
             >
-                {/*  회전은 g에만 적용, 기준은 viewBox + px 중심 고정 */}
+                {/*  ios 환경에서 최적화 하기 위한 수정 회전은 g에만 적용, 기준은 viewBox + px 중심 고정 */}
                 <g
                     style={{
                         transform: `rotate(${angle}deg)`,
@@ -204,8 +202,9 @@ export default function Roulette({
                         transformBox: 'view-box' as any, // viewBox 기준
                         willChange: 'transform',
                     }}
+                    onTransitionEnd={handleTransitionEnd}
                 >
-                    {/* ios 환경에서 bbox를 viewBox로 고정하기 위한 투명 사각형 (라벨이 bbox를 늘리지 못하게) */}
+                    {/*  bbox를 viewBox로 고정하기 위한 투명 사각형 (라벨이 bbox를 늘리지 못하게) */}
                     <rect x="0" y="0" width={SIZE} height={SIZE} fill="transparent" pointerEvents="none" />
 
                     {/* 파이 섹션 */}
