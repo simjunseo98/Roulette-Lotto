@@ -1,0 +1,37 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  results   Result[]
+}
+
+model Roulette {
+  id        Int      @id @default(autoincrement())
+  title     String
+  createdAt DateTime @default(now())
+  segments  Json
+  results   Result[]
+}
+
+model Result {
+  id         Int      @id @default(autoincrement())
+  user       User?    @relation(fields: [userId], references: [id])
+  userId     Int?
+  roulette   Roulette @relation(fields: [rouletteId], references: [id])
+  rouletteId Int
+  index      Int
+  label      String
+  createdAt  DateTime @default(now())
+}
