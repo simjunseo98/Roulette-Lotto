@@ -16,7 +16,7 @@ export function useRouletteData(id: number) {
     let alive = true;
     (async () => {
       try {
-        const result = await fetch(`https://www.simjunseo.store/api/roulettes/${id}`); // 있으면 사용, 없으면 목록에서 선택 로직으로 변경 가능
+        const result = await fetch(`/api/roulettes/${id}`); // 있으면 사용, 없으면 목록에서 선택 로직으로 변경 가능
         if (!result.ok) throw new Error(`HTTP ${result.status}`);
         const data = await result.json();
         const row: RouletteData = data?.roulette ?? data; // shape 호환
