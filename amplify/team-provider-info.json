@@ -1,0 +1,15 @@
+{
+  "master": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-jjunseoprojectroulet-master-ae4b9-authRole",
+      "UnauthRoleArn": "arn:aws:iam::491325670866:role/amplify-jjunseoprojectroulet-master-ae4b9-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::491325670866:role/amplify-jjunseoprojectroulet-master-ae4b9-authRole",
+      "Region": "ap-northeast-2",
+      "DeploymentBucketName": "amplify-jjunseoprojectroulet-master-ae4b9-deployment",
+      "UnauthRoleName": "amplify-jjunseoprojectroulet-master-ae4b9-unauthRole",
+      "StackName": "amplify-jjunseoprojectroulet-master-ae4b9",
+      "StackId": "arn:aws:cloudformation:ap-northeast-2:491325670866:stack/amplify-jjunseoprojectroulet-master-ae4b9/6930f6f0-9470-11f0-b6fc-068dafcae875",
+      "AmplifyAppId": "dr34w6it7gan5"
+    }
+  }
+}
