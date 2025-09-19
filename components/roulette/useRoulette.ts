@@ -151,10 +151,15 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     // segments가 없거나 0개면 동작하지 않음 방어 코드
     if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
 
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const { data, error } = await supabase.functions.invoke(`quick-service`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}` },
-      body: `id=${rouletteId}`,
+      headers: {
+        Authorization: `Bearer ${session?.access_token}`,
+      },
+      body: { id: rouletteId },
     });
 
     if (error) throw error;
