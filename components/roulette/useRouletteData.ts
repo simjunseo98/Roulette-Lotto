@@ -32,7 +32,7 @@ export function useRouletteData(id: number) {
             id: data.id,
             segments: data.Segment.map((segment: any) => ({
               ...segment,
-              color: segment.color ?? '#FFFFFF', // color가 없으면 기본값 흰색
+              color: segment.color ?? '#FFFFFF',
             })),
             createdAt: data.createdAt,
           });

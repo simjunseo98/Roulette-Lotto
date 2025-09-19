@@ -17,30 +17,19 @@ const MissionContainer = styled.div`
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false); //모달 상태관리
   const [result, setResult] = useState<{ index: number; label: string; segment: any } | null>(null); //결과 상태관리
-  const [session, setSession] = useState<any>(null);
+  const [token, setToken] = useState<string | null>(null);
+
   useEffect(() => {
-    // 현재 세션 불러오기
+    // 현재 세션 불러오기 및 토큰 추출
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+      const session = data.session;
+      if (session?.access_token) {
+        setToken(session.access_token);
+      } else {
+        setToken(null);
+      }
     });
-
-    // 세션 변경 감지
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-
-    return () => {
-      listener.subscription.unsubscribe();
-    };
   }, []);
-
-  // ✅ 세션 없을 때
-  if (!session) {
-    return <div style={{ padding: '5rem' }}>로그인이 필요합니다.</div>;
-  }
-
-  // ✅ 세션이 있으면 토큰 꺼내기
-  const token = session?.access_token;
 
   return (
     <Layout>
