@@ -151,7 +151,7 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     // segments가 없거나 0개면 동작하지 않음 방어 코드
     if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
 
-    const { data, error } = await supabase.functions.invoke(`draw?id=${rouletteId}`, {
+    const { data, error } = await supabase.functions.invoke(`quick-service?id=${rouletteId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
