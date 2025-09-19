@@ -4,6 +4,7 @@ import type { Segment } from '@/types/rouletteType';
 import { fireConfetti, fireRainConfetti } from '@/utils/confetti';
 import { COLOR_SCALE } from '@/constants/color';
 import { DrawResponse } from '@/types/rouletteType';
+import { createClient } from '@supabase/supabase-js';
 
 type UseRouletteParams = {
   rouletteId: number;
@@ -13,7 +14,7 @@ type UseRouletteParams = {
 
 const POINTER_OFFSET = 90; // 12시 포인터 보정값 (90°) svg는 3시 방향이 0°이기 때문에 조정.
 const bounceTimings = [80, 80, 90, 100, 110, 120, 140, 160, 200, 250, 320, 400]; // 바운스 타이밍 배열 (ms 단위, 감속 느낌에 맞게 조정)
-
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!); //클라이언트 초기화
 // 룰렛 훅
 export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParams) {
   const [spinning, setSpinning] = useState(false); // 중복 스핀 방지 여부
@@ -150,10 +151,14 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     // segments가 없거나 0개면 동작하지 않음 방어 코드
     if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
 
-    const result = await fetch(`/api/roulettes/${rouletteId}/draw`, { method: 'POST' });
-    if (!result.ok) throw new Error(`HTTP ${result.status}`);
-    const data: DrawResponse = await result.json();
-    await spinTo(data.index);
+    const { data, error } = await supabase.functions.invoke(`draw?id=${rouletteId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (error) throw error;
+
+    await spinTo(data.index); // 서버가 뽑아준 index 사용
 
     // onResult는 spinTo 내부에서 호출됨
   }, [rouletteId, spinTo, spinning]);

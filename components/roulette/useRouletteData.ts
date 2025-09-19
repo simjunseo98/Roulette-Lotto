@@ -8,6 +8,7 @@ type RouletteData = {
   segments: Segment[];
   createdAt: string;
 };
+//클라이언트 초기화
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
 export function useRouletteData(id: number) {
