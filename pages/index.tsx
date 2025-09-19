@@ -23,19 +23,25 @@ export default function Home() {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
     });
-    // 세션 변경 감지 (로그인/로그아웃 이벤트)
+
+    // 세션 변경 감지
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
     });
+
     return () => {
       listener.subscription.unsubscribe();
     };
   }, []);
 
-  // 세션 없을 때
+  // ✅ 세션 없을 때
   if (!session) {
     return <div style={{ padding: '5rem' }}>로그인이 필요합니다.</div>;
   }
+
+  // ✅ 세션이 있으면 토큰 꺼내기
+  const token = session?.access_token;
+
   return (
     <Layout>
       <RouletteHeader />
