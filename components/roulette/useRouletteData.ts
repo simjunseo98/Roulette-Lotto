@@ -20,7 +20,7 @@ export function useRouletteData(id: number) {
       try {
         const { data, error } = await supabase
           .from('Roulette') //supabase 테이블을 가지고 오겠다. 명시
-          .select('id, created_at, Segment(id,label,color,weight)') // select로 가져올 컬럼 명시
+          .select('id, createdAt, Segment(id,label,color,weight)') // select로 가져올 컬럼 명시
           .eq('id', id) //where 절과 같은 역할, id가 파라미터로 받은 id와 같은 것
           .single(); //단일 행을 반환할 때 사용
 
@@ -32,7 +32,7 @@ export function useRouletteData(id: number) {
               ...segment,
               color: segment.color ?? '#FFFFFF', // color가 없으면 기본값 흰색
             })),
-            createdAt: data.created_at,
+            createdAt: data.createdAt,
           });
         }
       } catch (e) {
