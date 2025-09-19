@@ -153,7 +153,8 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
 
     const { data, error } = await supabase.functions.invoke(`quick-service?id=${rouletteId}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}` },
+      body: { id: rouletteId },
     });
 
     if (error) throw error;
