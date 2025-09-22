@@ -152,14 +152,18 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     // segments가 없거나 0개면 동작하지 않음 방어 코드
     if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
 
-console.log(await supabase.functions.invoke('quick-service'));
+// 1) rouletteId 상태 확인
+  console.log("🎯 spin 시작 / rouletteId =", rouletteId);
 
 // 세션 정보 가져오기
 const {
   data: { session },
   error: sessionError,
 } = await supabase.auth.getSession();
-
+  // 2) 세션 확인
+ console.log("🔑 세션 토큰 =", session?.access_token);
+   // 3) invoke 호출 전 body 확인
+  console.log("📦 요청 body =", { id: Number(rouletteId) });
 if (sessionError) {
   console.error('세션 오류:', sessionError);
   return;
@@ -168,14 +172,16 @@ if (sessionError) {
     try {
   const { data, error } = await supabase.functions.invoke<DrawResponse>("quick-service", {
   method: "POST",
-  body: JSON.stringify({ id: rouletteId }),
+  body:{ id: Number(rouletteId) },
   headers: {
     "Content-Type": "application/json",
     Authorization: `Bearer ${session?.access_token}`, // 세션 토큰
   },
 });
-
-
+ // 4) invoke 응답 확인
+  console.log("📩 invoke 결과 data =", data);
+  console.log("📩 invoke 결과 error =", error);
+  
     if (error) {
       console.error('연결 오류:', error);
       throw error;

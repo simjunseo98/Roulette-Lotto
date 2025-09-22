@@ -16,6 +16,9 @@ function weightedPick(weights: number[]) {
 
 // ✅ 함수 실행
 serve(async (req) => {
+    console.log("📥 요청 메서드:", req.method);
+  console.log("📥 요청 헤더:", [...req.headers.entries()]);
+  
   const corsHeaders = {
      "Access-Control-Allow-Origin": "https://www.simjunseo.store",
      "Vary": "Origin", // 캐싱 문제 방지
