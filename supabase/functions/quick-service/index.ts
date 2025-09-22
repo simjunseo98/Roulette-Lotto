@@ -19,10 +19,15 @@ serve(async (req) => {
   const corsHeaders = {
      "Access-Control-Allow-Origin": "https://www.simjunseo.store",
      "Vary": "Origin", // 캐싱 문제 방지
-    "Access-Control-Allow-Headers": "authorization, x-client-info, APIkey, content-type",
-    "Access-Control-Allow-Methods": "GET,POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Content-Type": "application/json",
   };
+  const authHeader = req.headers.get("authorization");
+const apiKey = req.headers.get("apikey");
+console.log("📌 Auth header:", authHeader);
+console.log("📌 API key:", apiKey);
+
 
   // ✅ CORS preflight
   if (req.method === "OPTIONS") {
@@ -36,7 +41,8 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
+   console.log("📌 Incoming headers:", Object.fromEntries(req.headers.entries()));
+   
     // ✅ body JSON 파싱
     const { id } = await req.json();
     const rouletteId = Number(id);

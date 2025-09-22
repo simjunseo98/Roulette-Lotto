@@ -154,14 +154,27 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
 
 console.log(await supabase.functions.invoke('quick-service'));
 
+// 세션 정보 가져오기
+const {
+  data: { session },
+  error: sessionError,
+} = await supabase.auth.getSession();
+
+if (sessionError) {
+  console.error('세션 오류:', sessionError);
+  return;
+}
+
     try {
-    const { data, error } = await supabase.functions.invoke<DrawResponse>(`quick-service`, {
-       method: 'POST',
-      headers: {
-    'Content-Type': 'application/json',
+  const { data, error } = await supabase.functions.invoke("quick-service", {
+  method: "POST",
+  body: JSON.stringify({ id: rouletteId }),
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session?.access_token}`, // 세션 토큰
   },
-      body: { id: rouletteId },
-    });
+});
+
 
     if (error) {
       console.error('연결 오류:', error);
