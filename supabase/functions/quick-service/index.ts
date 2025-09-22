@@ -17,9 +17,11 @@ function weightedPick(weights: number[]) {
 // ✅ 함수 실행
 serve(async (req) => {
   const corsHeaders = {
-    "Access-Control-Allow-Origin": "https://www.simjunseo.store", // 실제 도메인만 허용
+     "Access-Control-Allow-Origin": req.headers.get("origin") || "*", // 동적 허용
+     "Vary": "Origin", // 캐싱 문제 방지
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
   };
 
   // ✅ CORS preflight
