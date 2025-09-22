@@ -166,7 +166,7 @@ if (sessionError) {
 }
 
     try {
-  const { data, error } = await supabase.functions.invoke("quick-service", {
+  const { data, error } = await supabase.functions.invoke<DrawResponse>("quick-service", {
   method: "POST",
   body: JSON.stringify({ id: rouletteId }),
   headers: {

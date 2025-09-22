@@ -42,7 +42,7 @@ console.log("📌 API key:", apiKey);
       });
     }
    console.log("📌 Incoming headers:", Object.fromEntries(req.headers.entries()));
-   
+
     // ✅ body JSON 파싱
     const { id } = await req.json();
     const rouletteId = Number(id);
@@ -58,6 +58,8 @@ console.log("📌 API key:", apiKey);
       Deno.env.get("URL")!,
       Deno.env.get("SERVICE_ROLE_KEY")!
     );
+console.log("📌 URL:", Deno.env.get("URL"));
+console.log("📌 SERVICE_ROLE_KEY exists:", !!Deno.env.get("SERVICE_ROLE_KEY"));
 
     // 1) Roulette 확인
     const { data: roulette, error: rouletteError } = await supabase
