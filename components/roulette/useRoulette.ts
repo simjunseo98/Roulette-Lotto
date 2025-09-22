@@ -151,19 +151,25 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     if (spinning) return;
     // segments가 없거나 0개면 동작하지 않음 방어 코드
     if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
+
 console.log(await supabase.functions.invoke('quick-service'));
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+    try {
     const { data, error } = await supabase.functions.invoke<DrawResponse>(`quick-service`, {
       body: { id: rouletteId },
     });
 
-    if (error) throw error;
+    if (error) {
+      console.error('연결 오류:', error);
+      throw error;
+    }
 if(data){
+  console.log("응답 성공",data);
     await spinTo(data.index); // 서버가 뽑아준 index 사용
 }
+}catch (e) {
+    console.error('스핀 오류:', e);
+  }
     // onResult는 spinTo 내부에서 호출됨
   }, [rouletteId, spinTo, spinning]);
 
