@@ -1,6 +1,5 @@
 import { serve } from "jsr:@std/http@0.168.0/server";
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
+import { createClient } from "jsr:@supabase/supabase-js@2.34.0";
 
 // 🎲 가중치 랜덤 선택 함수
 function weightedPick(weights: number[]) {

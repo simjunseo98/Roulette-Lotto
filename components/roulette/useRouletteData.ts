@@ -1,15 +1,13 @@
 //룰렛 데이터 가져오는 api 호출 훅
 import { useEffect, useState } from 'react';
 import type { Segment } from '@/types/rouletteType';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 
 type RouletteData = {
   id: number;
   segments: Segment[];
   createdAt: string;
 };
-//클라이언트 초기화
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
 export function useRouletteData(id: number) {
   const [roulette, setRoulette] = useState<RouletteData | null>(null);
