@@ -156,6 +156,10 @@ console.log(await supabase.functions.invoke('quick-service'));
 
     try {
     const { data, error } = await supabase.functions.invoke<DrawResponse>(`quick-service`, {
+       method: 'POST',
+      headers: {
+    'Content-Type': 'application/json',
+  },
       body: { id: rouletteId },
     });
 

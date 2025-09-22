@@ -17,10 +17,10 @@ function weightedPick(weights: number[]) {
 // ✅ 함수 실행
 serve(async (req) => {
   const corsHeaders = {
-     "Access-Control-Allow-Origin": "*", // 동적 허용
+     "Access-Control-Allow-Origin": "https://www.simjunseo.store",
      "Vary": "Origin", // 캐싱 문제 방지
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, APIkey, content-type",
+    "Access-Control-Allow-Methods": "GET,POST, OPTIONS",
     "Content-Type": "application/json",
   };
 
@@ -49,8 +49,8 @@ serve(async (req) => {
 
     // ✅ Supabase 클라이언트
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("URL")!,
+      Deno.env.get("SERVICE_ROLE_KEY")!
     );
 
     // 1) Roulette 확인
