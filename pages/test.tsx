@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import { createClient } from '@supabase/supabase-js';
-
-// Supabase 클라이언트 (세션 저장 옵션 추가)
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-  auth: {
-    persistSession: true, // ✅ 로컬 스토리지에 JWT 저장
-    storageKey: 'supabase.auth.token', // 기본 key
-  },
-});
+import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
   const router = useRouter();
