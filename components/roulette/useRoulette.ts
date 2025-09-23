@@ -4,7 +4,6 @@ import type { Segment } from '@/types/rouletteType';
 import { fireConfetti, fireRainConfetti } from '@/utils/confetti';
 import { COLOR_SCALE } from '@/constants/color';
 import { DrawResponse } from '@/types/rouletteType';
-import { supabase } from '@/lib/supabase';
 
 
 type UseRouletteParams = {
@@ -12,9 +11,11 @@ type UseRouletteParams = {
   segments: Segment[];
   onResult?: (result: { index: number; id: number; label: string; segment: Segment }) => void;
 };
+  // 섹터 내부 편차 분포 설정 uniform: 중앙~가장자리 고르게 | edge : 가장자리를 더 자주
+  type OffsetMode = 'uniform' | 'edge';
+  const OFFSET_MODE: OffsetMode = 'edge'; // 'uniform'로 바꾸면 균일 분포
 
 const POINTER_OFFSET = 90; // 12시 포인터 보정값 (90°) svg는 3시 방향이 0°이기 때문에 조정.
-const bounceTimings = [80, 80, 90, 100, 110, 120, 140, 160, 200, 250, 320, 400]; // 바운스 타이밍 배열 (ms 단위, 감속 느낌에 맞게 조정)
 
 // 룰렛 훅
 export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParams) {
@@ -27,10 +28,38 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
   const lastAngleRef = useRef(0); // 연속 스핀을 위한 누적 각도 저장소
   const SECTOR_ANGLE = segments && segments.length > 0 ? 360 / segments.length : 0; //한 섹터가 차지하는 각도 설정 (방어)
 
-  // 섹터 내부 편차 분포 설정 uniform: 중앙~가장자리 고르게 | edge : 가장자리를 더 자주
-  type OffsetMode = 'uniform' | 'edge';
-  const OFFSET_MODE: OffsetMode = 'edge'; // 'uniform'로 바꾸면 균일 분포
 
+ // 바운스 루프
+      const bounceLoop = async (totalDuration: number) => {
+        const startTime = performance.now();
+        const initialBounceDuration = 100; // 처음엔 빠르게
+  const finalBounceDuration = 3000;   // 마지막엔 천천히
+   const easing = (t: number) => t * t; // quadratic easing (점점 느려짐)
+
+        while (true) {
+    const elapsed = performance.now() - startTime;
+    const progress = Math.min(elapsed / totalDuration, 1);
+
+    if (progress >= 1) break;
+
+    const bounceDuration =
+      initialBounceDuration +
+      (finalBounceDuration - initialBounceDuration) * easing(progress);
+
+
+
+
+
+
+          await pointerCtrl.start({
+            rotate: [0, -6, 12, 0],
+            transition: {
+               duration: bounceDuration / 1000, 
+               ease: 'easeInOut' },
+          });
+        }
+      };
+      
   // 포인터가 가리키길 원하는 섹터 내 임의 지점 계산에 사용할 샘플러
   const makePhi = useCallback(() => {
     //각도 불일치 방지를 위한 안전 여유각
@@ -68,34 +97,24 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
       const deltaToTarget = base + (360 - desiredPointerAngle - POINTER_OFFSET - normalizedCurrent); // 목표까지의 델타 각도
       const finalAngle = lastAngleRef.current + deltaToTarget; // 최종 각도
 
-      // 바운스 루프
-      let bounceIndex = 0;
-      let isBouncing = true;
-      const bounceLoop = async () => {
-        while (isBouncing && bounceIndex < bounceTimings.length) {
-          await pointerCtrl.start({
-            rotate: [0, -6, 12, 0],
-            transition: { duration: bounceTimings[bounceIndex] / 1000, ease: 'easeInOut' },
-          });
-          bounceIndex++;
-        }
-      };
-      // 바운스 시작 (비동기)
-      bounceLoop();
       // 오버슈트는 시각 효과만 (최종 각도는 finalAngle)
       const overshoot = 1 + Math.random() * 5;
       const midAngle = finalAngle + overshoot;
+
+      const wheelDuration = 4500 + 200; // 휠 애니메이션 시간 + 바운스 여유 시간
+
+      // 포인터 바운스 동기화 시작
+      const bouncePromise = bounceLoop(wheelDuration);
 
       // 3) 휠: 감속 → 오버슈트 지점
       await wheelCtrl.start({
         rotate: midAngle,
         transition: {
-          duration: 4.5,
+          duration: wheelDuration / 1000,
           ease: [0.12, 0.9, 0.24, 1],
         },
       });
-      // 4) 바운스 종료
-      isBouncing = false;
+ 
 
       // 5) 휠: 스프링 복귀(오버슈트 → 착지)
       await wheelCtrl.start({
@@ -111,7 +130,7 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
         rotate: 0,
         transition: { duration: 0.18 },
       });
-
+     
       // 7) 결과 계산 (보정 동일)
       const normalized = ((finalAngle % 360) + 360) % 360;
       const pointerAngle = (360 - normalized - POINTER_OFFSET + 360) % 360;
