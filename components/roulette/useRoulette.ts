@@ -161,10 +161,10 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     })
 
     console.log("👉 요청 URL:", `/api/draw/${rouletteId}`)
-    console.log("요청 바디", response)
-    console.log("🎯 API 요청 완료 / 상태:", response.status);
+    console.log("🎯 API 요청 완료 / 상태:", response.status)
 
-    const raw = await response.clone().text()
+    // 본문은 무조건 한 번만 파싱
+    const raw = await response.text()
     console.log("📦 응답 body 원본:", raw)
 
     if (!response.ok) {
@@ -172,16 +172,16 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
       return
     }
 
-    const data = (await response.json()) as DrawResponse
+    // raw는 string이니까 파싱 후 타입 캐스팅
+    const data = JSON.parse(raw) as DrawResponse
     console.log("✅ API 응답:", data)
 
-
     await spinTo(data.index) // 서버가 뽑아준 index 사용
-    
   } catch (e) {
     console.error('스핀 오류:', e)
   }
 }, [rouletteId, spinTo, spinning])
+
 
   return { spin, spinTo, spinning, wheelCtrl, pointerCtrl };
 }
