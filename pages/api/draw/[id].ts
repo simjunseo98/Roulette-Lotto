@@ -1,14 +1,10 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { createClient } from '@supabase/supabase-js'
 import { weightedPick } from '@/utils/weightedPick'
+import { serverSupabase } from '@/lib/serverSupabase'
 
 
-// 서버 전용 Supabase 클라이언트
-const serverSupabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+
 console.log("🔑 SUPABASE_URL =", process.env.SUPABASE_URL)
 console.log("🔑 SUPABASE_SERVICE_ROLE_KEY exists =", !!process.env.SUPABASE_SERVICE_ROLE_KEY)
 
@@ -30,13 +26,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // 1) Roulette 존재 확인
-    const { data: roulette, error: rouletteError } = await serverSupabase
+    const { data: Roulette, error: rouletteError } = await serverSupabase
       .from('Roulette')
       .select("id, title, createdAt")
       .eq("id", rouletteId)
       .single()
- console.log("📦 Roulette query 결과:", roulette, "에러:", rouletteError)
-    if (rouletteError || !roulette) {
+ console.log("📦 Roulette query 결과:", Roulette, "에러:", rouletteError)
+    if (rouletteError || !Roulette) {
       console.warn("⚠️ Roulette not found, id =", rouletteId)
       return res.status(404).json({ error: 'roulette not found' })
     }
