@@ -40,7 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // 2) Segment 목록 불러오기
     console.log("🔎 Segment 불러오기 시작 - rouletteId =", rouletteId)
     const { data: segments, error: segError } = await serverSupabase
-      .from('"Segment"')
+      .from('Segment')
       .select('id, label, weight')
       .eq('rouletteId', rouletteId)
       .order('id', { ascending: true })
@@ -56,7 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 console.log("🎲 랜덤 선택 결과 index =", index, "segment =", segment)
     // 4) Result 저장
     const { data: saved, error: insertError } = await serverSupabase
-      .from('"Result"')
+      .from('Result')
       .insert([
         {
           rouletteId,
