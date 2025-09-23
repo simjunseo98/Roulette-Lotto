@@ -5,8 +5,6 @@ import { serverSupabase } from '@/lib/serverSupabase'
 
 
 
-console.log("🔑 SUPABASE_URL =", process.env.SUPABASE_URL)
-console.log("🔑 SUPABASE_SERVICE_ROLE_KEY exists =", !!process.env.SUPABASE_SERVICE_ROLE_KEY)
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
    console.log("🔥 [API/draw] 호출됨 - method:", req.method)
@@ -17,6 +15,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
+
+
      console.log("📥 req.body =", req.body)
     const { id } = req.query
     const rouletteId = Number(id)
