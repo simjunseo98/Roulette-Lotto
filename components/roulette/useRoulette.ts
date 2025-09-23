@@ -147,61 +147,41 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     },
     [SECTOR_ANGLE, segments, makePhi, onResult, pointerCtrl, spinning, wheelCtrl]
   );
-  const spin = useCallback(async () => {
-    if (spinning) return;
-    // segments가 없거나 0개면 동작하지 않음 방어 코드
-    if (rouletteId === undefined || rouletteId === null || isNaN(Number(rouletteId))) return;
 
-// 1) rouletteId 상태 확인
-  console.log("🎯 spin 시작 / rouletteId =", rouletteId);
+ const spin = useCallback(async () => {
+  if (spinning) return
+  if (!rouletteId || isNaN(Number(rouletteId))) return
 
-// 세션 정보 가져오기
-const {
-  data: { session },
-  error: sessionError,
-} = await supabase.auth.getSession();
-  // 2) 세션 확인
- console.log("🔑 세션 토큰 =", session?.access_token);
-   // 3) invoke 호출 전 body 확인
-  console.log("📦 요청 body =", { id: Number(rouletteId) });
-if (sessionError) {
-  console.error('세션 오류:', sessionError);
-  return;
-}
+  try {
+    console.log("🎯 spin 시작 / rouletteId =", rouletteId)
 
-    try {
-  const { data, error } = await supabase.functions.invoke<DrawResponse>("quick-service", {
-    
-  method: "POST",
-body: { id: Number(rouletteId) },
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${session?.access_token}`, // 세션 토큰
-  },
-});
-console.log("📩 invoke 결과 data =", data);
-console.log("🎯 보내는 body =", JSON.stringify({ id: Number(rouletteId) }));
-console.log("🎯 보내는 headers =", {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${session?.access_token}`,
-});
- // 4) invoke 응답 확인
-  
-  console.log("📩 invoke 결과 error =", error);
+    const response = await fetch(`/api/draw/${rouletteId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    })
 
-    if (error) {
-      console.error('연결 오류:', error);
-      throw error;
+    console.log("👉 요청 URL:", `/api/draw/${rouletteId}`)
+    console.log("요청 바디", response)
+    console.log("🎯 API 요청 완료 / 상태:", response.status);
+
+    const raw = await response.clone().text()
+    console.log("📦 응답 body 원본:", raw)
+
+    if (!response.ok) {
+      console.error('❌ API 오류:', raw)
+      return
     }
-if(data){
-  console.log("응답 성공",data);
-    await spinTo(data.index); // 서버가 뽑아준 index 사용
-}
-}catch (e) {
-    console.error('스핀 오류:', e);
+
+    const data = (await response.json()) as DrawResponse
+    console.log("✅ API 응답:", data)
+
+
+    await spinTo(data.index) // 서버가 뽑아준 index 사용
+    
+  } catch (e) {
+    console.error('스핀 오류:', e)
   }
-    // onResult는 spinTo 내부에서 호출됨
-  }, [rouletteId, spinTo, spinning]);
+}, [rouletteId, spinTo, spinning])
 
   return { spin, spinTo, spinning, wheelCtrl, pointerCtrl };
 }

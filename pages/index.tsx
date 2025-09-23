@@ -5,11 +5,10 @@ import ResultModal from '@/components/resultModal';
 import RollCall from '@/components/rollCall';
 import RouletteContainer from '@/components/roulette/rouletteContainer';
 import RouletteHeader from '@/components/rouletteHeader';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 const MissionContainer = styled.div`
   padding: 30px;
 `;
