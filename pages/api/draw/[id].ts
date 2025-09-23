@@ -7,8 +7,10 @@ import { weightedPick } from '@/utils/weightedPick'
 // 서버 전용 Supabase 클라이언트
 const serverSupabase = createClient(
   process.env.SUPABASE_URL!,
-  process.env.SERVICE_ROLE_KEY!
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
+console.log("🔑 SUPABASE_URL =", process.env.SUPABASE_URL)
+console.log("🔑 SUPABASE_SERVICE_ROLE_KEY exists =", !!process.env.SUPABASE_SERVICE_ROLE_KEY)
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
    console.log("🔥 [API/draw] 호출됨 - method:", req.method)
