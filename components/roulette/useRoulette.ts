@@ -171,15 +171,22 @@ if (sessionError) {
 
     try {
   const { data, error } = await supabase.functions.invoke<DrawResponse>("quick-service", {
+    
   method: "POST",
-  body: JSON.stringify({ id: Number(rouletteId) }),
+body: { id: Number(rouletteId) },
   headers: {
     "Content-Type": "application/json",
     Authorization: `Bearer ${session?.access_token}`, // 세션 토큰
   },
 });
+console.log("📩 invoke 결과 data =", data);
+console.log("🎯 보내는 body =", JSON.stringify({ id: Number(rouletteId) }));
+console.log("🎯 보내는 headers =", {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${session?.access_token}`,
+});
  // 4) invoke 응답 확인
-  console.log("📩 invoke 결과 data =", data);
+  
   console.log("📩 invoke 결과 error =", error);
 
     if (error) {
