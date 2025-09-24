@@ -115,6 +115,25 @@ export default function Roulette({
               </text>
             );
           })}
+          {/* 섹션 경계 핀 */}
+          {segments.map((_, i) => {
+            const angle = (i * SECTOR_ANGLE * Math.PI) / 180;
+            const pinOffset = -4; // 바퀴 반지름보다 바깥쪽으로 위치
+            const pinRadius = 5; // 핀 크기
+            const x = CENTER + (RADIUS + pinOffset) * Math.cos(angle);
+            const y = CENTER + (RADIUS + pinOffset) * Math.sin(angle);
+            return (
+              <circle
+                key={`pin-${i}`}
+                cx={x}
+                cy={y}
+                r={pinRadius}
+                fill={COLOR_SCALE.GRAY[800]}
+                stroke={COLOR_SCALE.BLACK}
+                strokeWidth="1"
+              />
+            );
+          })}
         </motion.g>
       </svg>
 

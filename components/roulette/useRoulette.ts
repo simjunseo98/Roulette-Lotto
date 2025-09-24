@@ -30,36 +30,30 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
 
 
  // 바운스 루프
-      const bounceLoop = async (totalDuration: number) => {
-        const startTime = performance.now();
-        const initialBounceDuration = 100; // 처음엔 빠르게
-  const finalBounceDuration = 3000;   // 마지막엔 천천히
-   const easing = (t: number) => t * t; // quadratic easing (점점 느려짐)
+ 
+ const bounceLoop = async (totalDuration: number) => {
+   const startTime = performance.now();
+   const easing = (t: number) => 1 - Math.pow(1 - t, 1); // cubic easing (점점 느려짐)
 
-        while (true) {
+   const tick = async () => {
     const elapsed = performance.now() - startTime;
     const progress = Math.min(elapsed / totalDuration, 1);
+    if (progress >= 1) return;
 
-    if (progress >= 1) break;
-
-    const bounceDuration =
-      initialBounceDuration +
-      (finalBounceDuration - initialBounceDuration) * easing(progress);
-
-
-
-
-
-
-          await pointerCtrl.start({
-            rotate: [0, -6, 12, 0],
-            transition: {
-               duration: bounceDuration / 1000, 
-               ease: 'easeInOut' },
+    const bounceDuration = 10 * (1 - easing(progress));
+   
+    await pointerCtrl.start({
+      rotate: [0, -bounceDuration, 0],
+      transition: {
+        duration: 0.1,
+        ease: 'easeInOut',
+      },
           });
-        }
+        requestAnimationFrame(tick);
       };
-      
+      requestAnimationFrame(tick);
+    };
+
   // 포인터가 가리키길 원하는 섹터 내 임의 지점 계산에 사용할 샘플러
   const makePhi = useCallback(() => {
     //각도 불일치 방지를 위한 안전 여유각
@@ -101,22 +95,21 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
       const overshoot = 1 + Math.random() * 5;
       const midAngle = finalAngle + overshoot;
 
-      const wheelDuration = 4500 + 200; // 휠 애니메이션 시간 + 바운스 여유 시간
+      const wheelDuration = 4500+200; // 휠 애니메이션 시간 + 바운스 여유 시간
 
       // 포인터 바운스 동기화 시작
-      const bouncePromise = bounceLoop(wheelDuration);
+       bounceLoop(wheelDuration);
 
-      // 3) 휠: 감속 → 오버슈트 지점
+      // 1) 휠: 감속 (가속도 감소)
       await wheelCtrl.start({
         rotate: midAngle,
         transition: {
           duration: wheelDuration / 1000,
-          ease: [0.12, 0.9, 0.24, 1],
+          ease: [0.08, 0.6, 0.1, 1],
         },
       });
  
-
-      // 5) 휠: 스프링 복귀(오버슈트 → 착지)
+      // 2) 휠: 스프링 복귀(오버슈트 → 착지)
       await wheelCtrl.start({
         rotate: finalAngle,
         transition: {
@@ -125,19 +118,19 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
           damping: 12,
         },
       });
-      // 6) 포인터 바운스 정지/원위치
+      // 3) 포인터 바운스 정지/원위치
       await pointerCtrl.start({
         rotate: 0,
         transition: { duration: 0.18 },
       });
      
-      // 7) 결과 계산 (보정 동일)
+      // 4) 결과 계산 (보정 동일)
       const normalized = ((finalAngle % 360) + 360) % 360;
       const pointerAngle = (360 - normalized - POINTER_OFFSET + 360) % 360;
       const EPS = 1e-6; // 소수점 오차 방지
       const realIndex = Math.floor((pointerAngle + EPS) / SECTOR_ANGLE) % segments.length; // 최종 인덱스
 
-      // 8) 상태 정리 + 컨페티 + 콜백
+      // 5) 상태 정리 + 컨페티 + 콜백
       lastAngleRef.current = finalAngle;
       setSpinning(false);
 
@@ -167,6 +160,7 @@ export function useRoulette({ rouletteId, segments, onResult }: UseRouletteParam
     [SECTOR_ANGLE, segments, makePhi, onResult, pointerCtrl, spinning, wheelCtrl]
   );
 
+  // api 연동 스핀 함수 
  const spin = useCallback(async () => {
   if (spinning) return
   if (!rouletteId || isNaN(Number(rouletteId))) return
