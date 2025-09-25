@@ -1,5 +1,5 @@
 import { Wrap, StartBtn, Pointer } from '@/styles/rouletteStyle';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue } from 'framer-motion';
 import { COLOR_SCALE } from '@/constants/color';
 import { useRoulette } from './useRoulette';
 import type { Segment } from '@/types/rouletteType';
@@ -21,7 +21,8 @@ export default function Roulette({
   onResult?: (result: { index: number; id: number; label: string; segment: Segment }) => void;
 }) {
   const SECTOR_ANGLE = 360 / segments.length; //한 섹터가 차지하는 각도 설정
-  const { spin, spinning, wheelCtrl, pointerCtrl } = useRoulette({ rouletteId, segments, onResult }); //커스텀 훅 사용
+  const wheelRotate = useMotionValue(0); // 실시간 애니메이션 값 추적용
+  const { spin, spinning, wheelCtrl, pointerCtrl } = useRoulette({ rouletteId, wheelRotate, segments, onResult }); //커스텀 훅 사용
 
   return (
     <Wrap aria-live="polite">
@@ -57,6 +58,7 @@ export default function Roulette({
         <motion.g
           animate={wheelCtrl}
           style={{
+            rotate: wheelRotate, // 실시간 회전 값 바인딩
             transformOrigin: `${CENTER}px ${CENTER}px`,
             transformBox: 'fill-box',
             willChange: 'transform',
@@ -128,8 +130,8 @@ export default function Roulette({
                 cx={x}
                 cy={y}
                 r={pinRadius}
-                fill={COLOR_SCALE.GRAY[800]}
-                stroke={COLOR_SCALE.BLACK}
+                fill={COLOR_SCALE.GRAY[100]}
+                stroke={COLOR_SCALE.GRAY[700]}
                 strokeWidth="1"
               />
             );
