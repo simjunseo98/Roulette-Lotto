@@ -90,7 +90,7 @@ const GlobalStyles = createGlobalStyle`
     body {
       font-size: 1rem;
       --top-height: 5rem;
-      padding-top: var(--top-height);
+      /* padding-top: var(--top-height); */
     }
 
     body a {

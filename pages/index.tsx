@@ -1,45 +1,18 @@
-import Layout from '@/components/layout';
-import Mission from '@/components/mission';
-import MissionGuide from '@/components/missionGuide';
-import ResultModal from '@/components/resultModal';
-import RollCall from '@/components/rollCall';
-import RouletteContainer from '@/components/roulette/rouletteContainer';
-import RouletteHeader from '@/components/rouletteHeader';
-import { supabase } from '@/lib/supabase';
-import { useEffect, useState } from 'react';
-import styled from 'styled-components';
-
-const MissionContainer = styled.div`
-  padding: 30px;
-`;
+import { ButtonGroup, Container, NavButton, Title } from '@/styles/randingStyle';
+import Link from 'next/link';
 
 export default function Home() {
-  const [modalOpen, setModalOpen] = useState(false); //모달 상태관리
-  const [result, setResult] = useState<{ index: number; label: string; segment: any } | null>(null); //결과 상태관리
-  const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    // 현재 세션 불러오기 및 토큰 추출
-    supabase.auth.getSession().then(({ data }) => {
-      const session = data.session;
-      if (session?.access_token) {
-        setToken(session.access_token);
-      } else {
-        setToken(null);
-      }
-    });
-  }, []);
-
   return (
-    <Layout>
-      <RouletteHeader />
-      <RouletteContainer />
-      <MissionContainer>
-        <MissionGuide />
-        <Mission />
-        <RollCall />
-      </MissionContainer>
-      <ResultModal open={modalOpen} result={result ?? undefined} onClose={() => setModalOpen(false)} />
-    </Layout>
+    <Container>
+      <Title>🎮 게임 선택 🎮</Title>
+      <ButtonGroup>
+        <Link href="/roulette" passHref legacyBehavior>
+          <NavButton>룰렛 돌리기</NavButton>
+        </Link>
+        <Link href="/lotto" passHref legacyBehavior>
+          <NavButton>복권 긁기</NavButton>
+        </Link>
+      </ButtonGroup>
+    </Container>
   );
 }
