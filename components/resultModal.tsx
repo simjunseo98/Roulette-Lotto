@@ -1,11 +1,12 @@
 import React from 'react';
 import styled from 'styled-components';
 import { COLOR_SCALE } from '@/constants/color';
+import BREAKPOINT from '@/constants/breakPoint';
 
 const ModalBackdrop = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,14 +17,20 @@ const ModalBox = styled.div`
   background: ${COLOR_SCALE.WHITE};
   border-radius: 16px;
   padding: 32px 24px;
-  min-width: 260px;
+  min-width: 520px;
+  min-height: 300px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   text-align: center;
+
+  @media (max-width: ${BREAKPOINT.SM}) {
+    min-width: 300px;
+    min-height: 200px;
+  }
 `;
 
 const CloseBtn = styled.button`
-  margin-top: 24px;
-  padding: 8px 24px;
+  margin-top: 50px;
+  padding: 10px 36px;
   border-radius: 8px;
   border: none;
   background: ${COLOR_SCALE.MAIN[400]};

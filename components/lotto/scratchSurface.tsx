@@ -2,43 +2,84 @@ import { Canvas } from '@/styles/lottoStyle';
 import { ScratchSurfaceProps } from '@/types/lottoType';
 import { useEffect, useRef, useState } from 'react';
 
-const ScratchSurface = ({ width, height, enabled, onReveal, resetKey }: ScratchSurfaceProps) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isDrawing, setIsDrawing] = useState(false);
+const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.25 }: ScratchSurfaceProps) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null); // 캔버스 참조
+  const containerRef = useRef<HTMLDivElement | null>(null); // 컨테이너 참조
+  const [size, setSize] = useState({ width: 0, height: 0 }); // 컨테이너 크기 상태
+  const [isDrawing, setIsDrawing] = useState(false); // 그리기 상태
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!containerRef.current) return;
 
-    // 초기 스크래치 레이어 (회색)
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#B0B0B0';
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'destination-out'; // 지우개 모드
-  }, [width, height, resetKey]);
+    const initCanvas = () => {
+      if (!containerRef.current || !canvasRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const { width, height } = rect;
+      setSize({ width, height });
 
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // 캔버스 크기 리셋 (픽셀 버퍼 초기화)
+      canvas.width = width;
+      canvas.height = height;
+
+      // 회색 덮개 채우기
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#B0B0B0';
+      ctx.fillRect(0, 0, width, height);
+
+      const excludeWidth = width * luckySection; // 행운의 그림 영역 비율
+      ctx.clearRect(0, 0, excludeWidth, height); // 행운의 그림 영역 덮개 유지
+
+      // 긁으면 지워지는 모드
+      ctx.globalCompositeOperation = 'destination-out';
+    };
+
+    // 최초 1회 강제 초기화
+    initCanvas();
+    if (containerRef.current) {
+      const observer = new ResizeObserver(initCanvas);
+      observer.observe(containerRef.current);
+      return () => observer.disconnect();
+    }
+  }, [resetKey]);
+
+  // ✅ 개발(dev) 환경에서는 HMR 대응으로 추가 보강
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      // 핫리로드 후 항상 회색 레이어 보장
+      if (canvasRef.current && size.width && size.height) {
+        const ctx = canvasRef.current.getContext('2d');
+        if (ctx) {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#B0B0B0';
+          ctx.fillRect(0, 0, size.width, size.height);
+          ctx.globalCompositeOperation = 'destination-out';
+        }
+      }
+    }
+  }, [size.width, size.height]);
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!enabled) return; // enabled가 false면 그리지 않음
+    if (!enabled) return;
     setIsDrawing(true);
     draw(e);
   };
 
   const stopDrawing = () => {
-    if (!enabled) return; // enabled가 false면 그리지 않음
+    if (!enabled) return;
     setIsDrawing(false);
     checkScratchPercent();
   };
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    if (!isDrawing || !canvasRef.current) return;
+    const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvasRef.current.getBoundingClientRect();
     const x = 'touches' in e ? e.touches[0].clientX - rect.left : (e as React.MouseEvent).clientX - rect.left;
     const y = 'touches' in e ? e.touches[0].clientY - rect.top : (e as React.MouseEvent).clientY - rect.top;
 
@@ -47,34 +88,37 @@ const ScratchSurface = ({ width, height, enabled, onReveal, resetKey }: ScratchS
     ctx.fill();
   };
 
+  // 긁은 영역 비율 체크 로직
   const checkScratchPercent = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    if (!canvasRef.current) return;
+    if (size.width === 0 || size.height === 0) return;
+
+    const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
 
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const imageData = ctx.getImageData(0, 0, size.width, size.height);
     let cleared = 0;
     for (let i = 3; i < imageData.data.length; i += 4) {
       if (imageData.data[i] === 0) cleared++;
     }
-    const percent = cleared / (canvas.width * canvas.height);
-    if (percent > 0.6) onReveal();
+    const percent = cleared / (size.width * size.height);
+    if (percent > 0.8) onReveal();
   };
-
   return (
-    <Canvas
-      ref={canvasRef}
-      width={width}
-      height={height}
-      onMouseDown={startDrawing}
-      onMouseMove={draw}
-      onMouseUp={stopDrawing}
-      onMouseLeave={stopDrawing}
-      onTouchStart={startDrawing}
-      onTouchMove={draw}
-      onTouchEnd={stopDrawing}
-    />
+    <div ref={containerRef} style={{ position: 'absolute', inset: 0 }}>
+      <Canvas
+        ref={canvasRef}
+        width={size.width}
+        height={size.height}
+        onMouseDown={startDrawing}
+        onMouseMove={draw}
+        onMouseUp={stopDrawing}
+        onMouseLeave={stopDrawing}
+        onTouchStart={startDrawing}
+        onTouchMove={draw}
+        onTouchEnd={stopDrawing}
+      />
+    </div>
   );
 };
 export default ScratchSurface;
