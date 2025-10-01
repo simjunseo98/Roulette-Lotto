@@ -1,5 +1,6 @@
 import { Canvas } from '@/styles/lottoStyle';
 import { ScratchSurfaceProps } from '@/types/lottoType';
+import { s } from 'framer-motion/client';
 import { useEffect, useRef, useState } from 'react';
 
 const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: ScratchSurfaceProps) => {
@@ -40,12 +41,13 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: Scr
 
     // 최초 1회 강제 초기화
     initCanvas();
+
     if (containerRef.current) {
       const observer = new ResizeObserver(initCanvas);
       observer.observe(containerRef.current);
       return () => observer.disconnect();
     }
-  }, [resetKey]);
+  }, [resetKey, size.width, size.height, luckySection]);
 
   // ✅ 개발(dev) 환경에서는 HMR 대응으로 추가 보강
   useEffect(() => {
