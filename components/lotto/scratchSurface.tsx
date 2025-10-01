@@ -65,14 +65,36 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: Scr
       }
     }
   }, [size.width, size.height]);
+
+  // 모바일에서 캔버스 긁을 때 스크롤 막기
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const opts = { passive: false } as AddEventListenerOptions;
+    const preventTouchScroll = (e: TouchEvent) => {
+      if (enabled) e.preventDefault();
+    };
+
+    canvas.addEventListener('touchstart', preventTouchScroll, opts);
+    canvas.addEventListener('touchmove', preventTouchScroll, opts);
+
+    return () => {
+      canvas.removeEventListener('touchstart', preventTouchScroll);
+      canvas.removeEventListener('touchmove', preventTouchScroll);
+    };
+  }, [enabled]);
+
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
     if (!enabled) return;
+    e.preventDefault();
     setIsDrawing(true);
     draw(e);
   };
 
-  const stopDrawing = () => {
+  const stopDrawing = (e: React.MouseEvent | React.TouchEvent) => {
     if (!enabled) return;
+    e?.preventDefault();
     setIsDrawing(false);
     checkScratchPercent();
   };
@@ -107,6 +129,7 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: Scr
     const percent = cleared / (size.width * size.height);
     if (percent > 0.8) onReveal();
   };
+
   return (
     <div ref={containerRef} style={{ position: 'absolute', inset: 0 }}>
       <Canvas
