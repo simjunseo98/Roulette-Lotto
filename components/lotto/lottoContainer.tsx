@@ -10,11 +10,37 @@ export default function LottoContainer() {
   const [result, setResult] = useState<{ matchedCount: number; rewardPoints: number } | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const [lottoId, setLottoId] = useState<number | null>(null);
 
+  // 새로운 복권 생성 → API 호출
+  const createLotto = async () => {
+    try {
+      const response = await fetch('/api/lotto/lottoCreate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ icons, luckyIcons: luckyIcon, rewards }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        console.log('Lotto 생성 성공, ID:', data.lottoId);
+        setLottoId(data.lottoId);
+      } else {
+        console.error('Lotto 생성 실패:', data.error);
+      }
+    } catch (err) {
+      console.error('Lotto 생성 API 오류:', err);
+    }
+  };
   // 컴포넌트 마운트 시 초기화하여 초기 복권 불러오기.
   useEffect(() => {
     initLotto();
   }, [initLotto]);
+  // 🎲 복권 생성 → DB 반영
+  useEffect(() => {
+    if (icons.length && luckyIcon.length && rewards.length) {
+      createLotto(); // ✅ 여기서 /api/lotto/create 호출
+    }
+  }, [icons, luckyIcon, rewards]);
 
   // 긁기 버튼 클릭 핸들러
   const handleActivate = () => {
@@ -22,11 +48,31 @@ export default function LottoContainer() {
   };
 
   // 긁기 완료 후처리 핸들러
-  const handleReveal = () => {
+  const handleReveal = async () => {
     const result = calculateResult(icons, luckyIcon, rewards);
     setResult(result);
     setModalOpen(true);
     setEnabled(false); // 결과가 나오면 긁기 중단
+
+    if (lottoId) {
+      try {
+        const response = await fetch('/api/lotto/lottoResult', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lottoId,
+            matchedCount: result.matchedCount,
+            rewardPoints: result.rewardPoints,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          console.error('결과 저장 실패:', data.error);
+        }
+      } catch (err) {
+        console.error('결과 저장 API 오류:', err);
+      }
+    }
   };
 
   // 모달 닫은 후처리 핸들러
