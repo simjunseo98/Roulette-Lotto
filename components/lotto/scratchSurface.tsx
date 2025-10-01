@@ -1,6 +1,5 @@
 import { Canvas } from '@/styles/lottoStyle';
 import { ScratchSurfaceProps } from '@/types/lottoType';
-import { s } from 'framer-motion/client';
 import { useEffect, useRef, useState } from 'react';
 
 const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: ScratchSurfaceProps) => {
@@ -66,7 +65,7 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: Scr
         }
       }
     }
-  }, [size.width, size.height]);
+  }, [resetKey, luckySection]);
 
   // 모바일에서 캔버스 긁을 때 스크롤 막기
   useEffect(() => {

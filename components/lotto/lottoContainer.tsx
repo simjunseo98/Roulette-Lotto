@@ -1,46 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLotto } from './useLotto';
 import LottoCard from './lottoCard';
 import ResultModal from '../resultModal';
 import { COLOR_SCALE } from '@/constants/color';
 
 export default function LottoContainer() {
-  const { icons, luckyIcon, rewards, initLotto, calculateResult } = useLotto();
+  const { icons, luckyIcon, rewards, createLotto, revealLotto } = useLotto();
   const [modalOpen, setModalOpen] = useState(false);
   const [result, setResult] = useState<{ matchedCount: number; rewardPoints: number } | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [resetKey, setResetKey] = useState(0);
-  const [lottoId, setLottoId] = useState<number | null>(null);
+  const [isRevealing, setIsRevealing] = useState(false); // 긁기 완료 후 결과 확인 중 상태
+  const didMountRef = useRef(false); // 개발자 모드에서 useEffect 두 번 실행 방지
 
-  // 새로운 복권 생성 → API 호출
-  const createLotto = async () => {
-    try {
-      const response = await fetch('/api/lotto/lottoCreate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ icons, luckyIcons: luckyIcon, rewards }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        console.log('Lotto 생성 성공, ID:', data.lottoId);
-        setLottoId(data.lottoId);
-      } else {
-        console.error('Lotto 생성 실패:', data.error);
-      }
-    } catch (err) {
-      console.error('Lotto 생성 API 오류:', err);
-    }
-  };
-  // 컴포넌트 마운트 시 초기화하여 초기 복권 불러오기.
+  // 컴포넌트 마운트 시 새로운 복권 세트 생성
   useEffect(() => {
-    initLotto();
-  }, [initLotto]);
-  // 🎲 복권 생성 → DB 반영
-  useEffect(() => {
-    if (icons.length && luckyIcon.length && rewards.length) {
-      createLotto(); // ✅ 여기서 /api/lotto/create 호출
+    if (!didMountRef.current) {
+      createLotto();
+      didMountRef.current = true;
     }
-  }, [icons, luckyIcon, rewards]);
+  }, [createLotto]);
 
   // 긁기 버튼 클릭 핸들러
   const handleActivate = () => {
@@ -49,29 +28,18 @@ export default function LottoContainer() {
 
   // 긁기 완료 후처리 핸들러
   const handleReveal = async () => {
-    const result = calculateResult(icons, luckyIcon, rewards);
-    setResult(result);
-    setModalOpen(true);
-    setEnabled(false); // 결과가 나오면 긁기 중단
+    if (isRevealing) return;
+    setIsRevealing(true);
 
-    if (lottoId) {
-      try {
-        const response = await fetch('/api/lotto/lottoResult', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            lottoId,
-            matchedCount: result.matchedCount,
-            rewardPoints: result.rewardPoints,
-          }),
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          console.error('결과 저장 실패:', data.error);
-        }
-      } catch (err) {
-        console.error('결과 저장 API 오류:', err);
+    try {
+      const res = await revealLotto();
+      if (res) {
+        setResult(res);
+        setModalOpen(true);
+        setEnabled(false);
       }
+    } finally {
+      setIsRevealing(false); // 항상 해제
     }
   };
 
@@ -80,8 +48,9 @@ export default function LottoContainer() {
     setModalOpen(false);
     setEnabled(false); // 모달 닫힐 때 긁기 방지
     setResetKey((prev) => prev + 1); // 스크래치 레이어 초기화
-    initLotto(); // 새로운 복권 세트로 초기화
+    createLotto(); // 새로운 복권 세트로 초기화
   };
+
   return (
     <>
       <LottoCard
