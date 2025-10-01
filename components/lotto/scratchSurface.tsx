@@ -68,20 +68,17 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: Scr
 
   // 모바일에서 캔버스 긁을 때 스크롤 막기
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const opts = { passive: false } as AddEventListenerOptions;
-    const preventTouchScroll = (e: TouchEvent) => {
-      if (enabled) e.preventDefault();
-    };
-
-    canvas.addEventListener('touchstart', preventTouchScroll, opts);
-    canvas.addEventListener('touchmove', preventTouchScroll, opts);
+    if (enabled) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
+    }
 
     return () => {
-      canvas.removeEventListener('touchstart', preventTouchScroll);
-      canvas.removeEventListener('touchmove', preventTouchScroll);
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
     };
   }, [enabled]);
 
