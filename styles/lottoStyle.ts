@@ -9,7 +9,6 @@ export const Canvas = styled.canvas`
   left: 0;
   width: 100%;
   height: 100%;
-  border-radius: 16px;
   cursor: grab;
 `;
 
@@ -19,7 +18,7 @@ export const Card = styled.div`
   height: 210px;
   background: ${COLOR_SCALE.YELLOW[50]};
   border: 4px solid ${COLOR_SCALE.YELLOW[300]};
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   justify-content: center;
@@ -36,11 +35,27 @@ export const Card = styled.div`
     aspect-ratio: 450 / 210;
   }
 `;
+export const LuckyTicket = styled.div`
+  width: 10%;
+  height: 100%;
+  font-weight: bold;
+  font-size: 1.1rem;
+  background-color: ${COLOR_SCALE.YELLOW[300]};
+  color: ${COLOR_SCALE.WHITE};
+  display: flex; 
+  justify-content: center;
+  align-items: center;
+  border-right: 2px solid ${COLOR_SCALE.YELLOW[300]};
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+`;
+
 export const Layout = styled.div`
   display: grid;
   grid-template-columns: 1fr 3fr;
   width: 100%;
   height: 100%;
+
 `;
 export const LuckySection = styled.div`
   display: flex;
@@ -50,26 +65,41 @@ export const LuckySection = styled.div`
   border-right: 2px dashed #ccc;
   font-size: 2rem;
   font-weight: bold;
+  
+
+   & > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3.5rem;
+    width: 100%;
+  }
+  & p {
+    margin-top: 10px;
+    font-size: 1.5rem;
+    color: #444;
+  }
 `;
 export const IconGrid = styled.div`
- display: grid;
+  display: grid;
+  width: 100%;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 16px;
   justify-items: center;
   align-items: center;
-  padding: 20px;
+  
 
   & > div {
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 2.5rem;
+    font-size: 3.5rem;
+    width: 100%;
   }
 
   & span {
     margin-top: 6px;
-    font-size: 0.9rem;
+    font-size: 1.5rem;
     color: #444;
   }
 
@@ -82,4 +112,25 @@ export const IconGrid = styled.div`
     gap: 16px;
     font-size: 2rem;
   }
+`;
+export const IconSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  width: 100%;
+
+`;
+
+export const LottoBtn = styled.button`
+  position: absolute;
+  left: 43%;
+  z-index: 10;
+  padding: 15px 24px;
+  border-radius: 8px;
+  background: ${COLOR_SCALE.YELLOW[500]};
+  color: ${COLOR_SCALE.WHITE};
+  font-weight: bold;
+  cursor: pointer;
 `;

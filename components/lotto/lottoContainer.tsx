@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import { useLotto } from './useLotto';
+import LottoCard from './lottoCard';
+import ResultModal from '../resultModal';
+import { COLOR_SCALE } from '@/constants/color';
+
+export default function LottoContainer() {
+  const { icons, luckyIcon, rewards, initLotto, calculateResult } = useLotto();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [result, setResult] = useState<{ matchedCount: number; rewardPoints: number } | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+
+  // 컴포넌트 마운트 시 초기화하여 초기 복권 불러오기.
+  useEffect(() => {
+    initLotto();
+  }, [initLotto]);
+
+  // 긁기 버튼 클릭 핸들러
+  const handleActivate = () => {
+    setEnabled(true);
+  };
+
+  // 긁기 완료 후처리 핸들러
+  const handleReveal = () => {
+    const result = calculateResult(icons, luckyIcon, rewards);
+    setResult(result);
+    setModalOpen(true);
+    setEnabled(false); // 결과가 나오면 긁기 중단
+  };
+
+  // 모달 닫은 후처리 핸들러
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setEnabled(false); // 모달 닫힐 때 긁기 방지
+    setResetKey((prev) => prev + 1); // 스크래치 레이어 초기화
+    initLotto(); // 새로운 복권 세트로 초기화
+  };
+  return (
+    <>
+      <LottoCard
+        luckyIcon={luckyIcon}
+        icons={icons}
+        rewards={rewards.map((reward) => reward.label)}
+        onRevealed={handleReveal}
+        enabled={enabled}
+        onActivate={handleActivate}
+        resetKey={resetKey}
+      />
+      {/* 결과 모달 */}
+      <ResultModal open={modalOpen} onClose={handleCloseModal}>
+        {result && (
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: COLOR_SCALE.GREEN[900] }}>🎉 복권 결과</h2>
+            <p style={{ marginTop: '8px', fontSize: '1.2rem', fontWeight: 600, color: COLOR_SCALE.MAIN[500] }}>
+              {result.matchedCount}개 일치 → {result.rewardPoints} 포인트 획득!
+            </p>
+          </div>
+        )}
+      </ResultModal>
+    </>
+  );
+}

@@ -2,7 +2,7 @@ import { Canvas } from '@/styles/lottoStyle';
 import { ScratchSurfaceProps } from '@/types/lottoType';
 import { useEffect, useRef, useState } from 'react';
 
-const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.25 }: ScratchSurfaceProps) => {
+const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.1 }: ScratchSurfaceProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null); // 캔버스 참조
   const containerRef = useRef<HTMLDivElement | null>(null); // 컨테이너 참조
   const [size, setSize] = useState({ width: 0, height: 0 }); // 컨테이너 크기 상태
@@ -28,7 +28,7 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.25 }: Sc
 
       // 회색 덮개 채우기
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#B0B0B0';
+      ctx.fillStyle = '#dedddd';
       ctx.fillRect(0, 0, width, height);
 
       const excludeWidth = width * luckySection; // 행운의 그림 영역 비율
@@ -55,8 +55,11 @@ const ScratchSurface = ({ enabled, onReveal, resetKey, luckySection = 0.25 }: Sc
         const ctx = canvasRef.current.getContext('2d');
         if (ctx) {
           ctx.globalCompositeOperation = 'source-over';
-          ctx.fillStyle = '#B0B0B0';
+          ctx.fillStyle = '#f0f0f0';
           ctx.fillRect(0, 0, size.width, size.height);
+
+          const excludeWidth = size.width * luckySection; // 행운의 그림 영역 비율
+          ctx.clearRect(0, 0, excludeWidth, size.height); // 행운의 그림 영역 덮개 유지
           ctx.globalCompositeOperation = 'destination-out';
         }
       }
