@@ -39,12 +39,19 @@ export function useLotto() {
       return null
     }
   }, [lottoId])
+const resetLotto = useCallback(() => {
+  setIcons([]);
+  setLuckyIcon([]);
+  setRewards([]);
+  setLottoId(null);
+}, []);
 
   return {
     icons,
     luckyIcon,
     rewards,
     lottoId,
+    resetLotto,
     createLotto,
     revealLotto,
   };

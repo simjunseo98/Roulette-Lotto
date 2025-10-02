@@ -1,8 +1,8 @@
-import { Card, IconGrid, IconSection, Layout, LottoBtn, LuckySection, LuckyTicket } from '@/styles/lottoStyle';
+import { Card, IconGrid, IconSection, Layout, LuckySection, LuckyTicket } from '@/styles/lottoStyle';
 import ScratchSurface from '../lotto/scratchSurface';
 import { LotteryCardProps } from '@/types/lottoType';
 
-const LottoCard = ({ icons, luckyIcon, rewards, onRevealed, enabled, onActivate, resetKey }: LotteryCardProps) => {
+const LottoCard = ({ icons, luckyIcon, rewards, onRevealed, enabled, resetKey }: LotteryCardProps) => {
   return (
     <Card>
       <LuckyTicket>Lucky Ticket</LuckyTicket>
@@ -26,9 +26,6 @@ const LottoCard = ({ icons, luckyIcon, rewards, onRevealed, enabled, onActivate,
           ))}
         </IconGrid>
       </Layout>
-
-      {/* 버튼 (활성화 전만 표시) */}
-      {!enabled && <LottoBtn onClick={onActivate}>복권 긁기</LottoBtn>}
       <ScratchSurface enabled={enabled} onReveal={onRevealed} resetKey={resetKey} />
     </Card>
   );

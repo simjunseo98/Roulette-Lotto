@@ -124,8 +124,6 @@ export const IconSection = styled.div`
 `;
 
 export const LottoBtn = styled.button`
-  position: absolute;
-  left: 43%;
   z-index: 10;
   padding: 15px 24px;
   border-radius: 8px;
