@@ -1,17 +1,10 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { MotionValue, useAnimationControls } from 'framer-motion';
-import type { Segment } from '@/types/rouletteType';
+import { useAnimationControls } from 'framer-motion';
+import type { UseRouletteParams } from '@/types/rouletteType';
 import { fireConfetti, fireRainConfetti } from '@/utils/confetti';
 import { COLOR_SCALE } from '@/constants/color';
 import { DrawResponse } from '@/types/rouletteType';
 
-
-type UseRouletteParams = {
-  rouletteId: number;
-  wheelRotate: MotionValue<number>; //ui에서 전달받는 값
-  segments: Segment[];
-  onResult?: (result: { index: number; id: number; label: string; segment: Segment }) => void;
-};
 // 섹터 내부 편차 분포 설정 uniform: 중앙~가장자리 고르게 | edge : 가장자리를 더 자주
 type OffsetMode = 'uniform' | 'edge';
 const OFFSET_MODE: OffsetMode = 'edge'; // 'uniform'로 바꾸면 균일 분포
@@ -124,41 +117,25 @@ export function useRoulette({ rouletteId,wheelRotate ,segments, onResult }: UseR
       const base = 360 * 6; // 회전수
       const normalizedCurrent = ((lastAngleRef.current % 360) + 360) % 360; // 현재 각도 0~360 정규화
       const deltaToTarget = base + (360 - desiredPointerAngle - POINTER_OFFSET - normalizedCurrent); // 목표까지의 델타 각도
-      const finalAngle = lastAngleRef.current + deltaToTarget; // 최종 각도
+      const finalAngle = lastAngleRef.current +deltaToTarget; // 최종 각도
 
-      // 오버슈트는 시각 효과만 (최종 각도는 finalAngle)
-      const overshoot = 3 + Math.random() * 5;
-      const midAngle = finalAngle + overshoot;
-
-      const wheelDuration = 4800; // 휠 애니메이션 시간
-
-      // 1) 휠: 감속 (가속도 감소)
-      await wheelCtrl.start({
-        rotate: midAngle,
-        transition: {
-          duration: wheelDuration / 1000,
-          ease: [0.08, 0.1, 0, 1],
-        },
-      });
- 
-      // 2) 휠: 스프링 복귀(오버슈트 → 착지)
-      await wheelCtrl.start({
-        rotate: finalAngle,
-        transition: {
-          type: 'spring',
-          stiffness: 130,
-          damping: 12,
-        },
-      });
+    // 3) 각도 애니메이션 
+    await wheelCtrl.start({
+      rotate: [lastAngleRef.current, finalAngle],
+      transition: {
+        duration: 8 + Math.random() * 1.5, 
+        ease: [0.1, 0.2, 0, 1], 
+      },
+    });
 
      
-      // 3) 결과 계산 (보정 동일)
+      // 4) 결과 계산 (보정 동일)
       const normalized = ((finalAngle % 360) + 360) % 360;
       const pointerAngle = (360 - normalized - POINTER_OFFSET + 360) % 360;
       const EPS = 1e-6; // 소수점 오차 방지
       const realIndex = Math.floor((pointerAngle + EPS) / SECTOR_ANGLE) % segments.length; // 최종 인덱스
 
-      // 4) 상태 정리 + 컨페티 + 콜백
+      // 5) 상태 정리 + 컨페티 + 콜백
       lastAngleRef.current = finalAngle;
       setSpinning(false);
 
@@ -195,20 +172,12 @@ const spin = useCallback(async () => {
   if (!rouletteId || isNaN(Number(rouletteId))) return
 
   try {
-    console.log("🎯 spin 시작 / rouletteId =", rouletteId)
-
     const response = await fetch(`/api/draw/${rouletteId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     })
-
-    console.log("👉 요청 URL:", `/api/draw/${rouletteId}`)
-    console.log("🎯 API 요청 완료 / 상태:", response.status)
-
     // 본문은 무조건 한 번만 파싱
     const raw = await response.text()
-    console.log("📦 응답 body 원본:", raw)
-
     if (!response.ok) {
       console.error('❌ API 오류:', raw)
       return
@@ -216,8 +185,6 @@ const spin = useCallback(async () => {
 
     // raw는 string이니까 파싱 후 타입 캐스팅
     const data = JSON.parse(raw) as DrawResponse
-    console.log("✅ API 응답:", data)
-
     await spinTo(data.index) // 서버가 뽑아준 index 사용
   } catch (e) {
     console.error('스핀 오류:', e)

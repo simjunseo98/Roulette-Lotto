@@ -1,3 +1,5 @@
+import { MotionValue } from "framer-motion";
+
 export type Segment = {
   id: number;
   label: string;
@@ -13,4 +15,11 @@ export type DrawResponse = {
   label: string;
   segment: Segment;
   createdAt: string;
+};
+
+export type UseRouletteParams = {
+  rouletteId: number;
+  wheelRotate: MotionValue<number>; //ui에서 전달받는 값
+  segments: Segment[];
+  onResult?: (result: { index: number; id: number; label: string; segment: Segment }) => void;
 };
