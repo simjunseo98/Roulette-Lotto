@@ -16,14 +16,12 @@ export default function LottoContainer() {
   const [isAnimating, setIsAnimating] = useState(false);
   const didMountRef = useRef(false);
 
-  // 마운트 시 자동 발급 제거 → 이제 버튼으로만 발급
   useEffect(() => {
     if (!didMountRef.current) {
       didMountRef.current = true;
     }
   }, []);
 
-  // 복권 발급 버튼 클릭 → 애니메이션 → 발급
   const handleIssueLotto = async () => {
     setIsAnimating(true);
     setEnabled(false);
@@ -31,11 +29,10 @@ export default function LottoContainer() {
     setTimeout(async () => {
       await createLotto();
       setIsAnimating(false);
-      setEnabled(true); // 발급 끝나면 자동 활성화
-    }, 2000);
+      setEnabled(true);
+    }, 2500); // 약간 늘림
   };
 
-  // 긁기 완료 → 결과 확인
   const handleReveal = async () => {
     if (isRevealing) return;
     setIsRevealing(true);
@@ -52,14 +49,12 @@ export default function LottoContainer() {
     }
   };
 
-  // 결과 모달 닫기 → 다음 라운드
   const handleCloseModal = () => {
     setModalOpen(false);
     setEnabled(false);
     setResetKey((prev) => prev + 1);
     setResult(null);
     setTimeout(() => {
-      // 약간의 딜레이 후 다음 발급 가능
       setEnabled(true);
     }, 500);
     resetLotto();
@@ -67,36 +62,88 @@ export default function LottoContainer() {
 
   return (
     <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-      {/* 발급 버튼 */}
       {!icons.length && !isAnimating && <LottoBtn onClick={handleIssueLotto}>복권 발급 받기</LottoBtn>}
 
-      {/* 봉투 애니메이션 */}
       <AnimatePresence>
         {isAnimating && (
           <motion.div
-            key="envelope"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
+            key="envelope-sequence"
+            initial={{ scale: 0.8, opacity: 0, rotateX: 0 }}
+            animate={{ scale: 1, opacity: 1, rotateX: 360 }}
             exit={{ scale: 0.5, opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            style={{ display: 'inline-block', position: 'relative' }}
+            transition={{ duration: 1.2 }}
+            style={{
+              position: 'relative',
+              perspective: 1200,
+              width: '200px',
+              height: '100px',
+              margin: '0 auto',
+            }}
           >
-            {/* 봉투 */}
-            <motion.div
-              initial={{ rotateX: 0 }}
-              animate={{ rotateX: 180 }}
-              transition={{ duration: 1, ease: 'easeInOut', delay: 0.3 }}
+            {/* 봉투 본체 + flap */}
+            <div
               style={{
-                width: '180px',
+                width: '100%',
                 height: '120px',
                 background: '#fff',
                 border: '2px solid #ccc',
                 borderRadius: '6px',
                 boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
                 position: 'relative',
-                transformStyle: 'preserve-3d',
+                overflow: 'hidden', // 봉투 내부 연출용
+                zIndex: 1,
               }}
             >
+              {/* ✖ X자 선 1 */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '0',
+                  width: '100%',
+                  height: '2px',
+                  backgroundColor: '#cccccc99',
+                  transform: 'rotate(30deg)',
+                  transformOrigin: 'center',
+                  zIndex: 0,
+                }}
+              />
+
+              {/* ✖ X자 선 2 */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '0',
+                  width: '100%',
+                  height: '2px',
+                  backgroundColor: '#cccccc99',
+                  transform: 'rotate(-30deg)',
+                  transformOrigin: 'center',
+                  zIndex: 0,
+                }}
+              />
+              {/* flap */}
+              <motion.div
+                initial={{ rotateX: 0 }}
+                animate={{ rotateX: -130 }}
+                transition={{ duration: 0.6, delay: 1.2 }}
+                style={{
+                  width: '100%',
+                  height: '50%',
+                  background: '#eee',
+                  borderBottom: '2px solid #ccc',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  transformOrigin: 'top center',
+                  zIndex: 3,
+                  boxShadow: '0 8px 16px rgba(0,0,0,0.12)',
+                  clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                }}
+              />
+
+              {/* 봉투 안 텍스트 */}
               <div
                 style={{
                   position: 'absolute',
@@ -107,17 +154,18 @@ export default function LottoContainer() {
                   fontSize: '1.2rem',
                   fontWeight: 'bold',
                   color: '#444',
+                  zIndex: 2,
                 }}
               >
                 ✉️ 발급 중...
               </div>
-            </motion.div>
+            </div>
 
-            {/* 복권 카드 미리보기 */}
+            {/* 복권 카드 - 봉투 바깥에서 올라오지만 봉투 안처럼 연출 */}
             <motion.div
-              initial={{ y: 60, opacity: 0 }}
-              animate={{ y: -120, opacity: 1 }}
-              transition={{ delay: 1.2, duration: 0.8, ease: 'easeOut' }}
+              initial={{ y: 60, scale: 0.5, opacity: 0 }}
+              animate={{ y: -40, scale: 1, rotate: [-2, 1, 0], opacity: 1 }}
+              transition={{ delay: 1.9, duration: 0.6, ease: 'easeOut' }}
               style={{
                 width: '160px',
                 height: '90px',
@@ -125,13 +173,17 @@ export default function LottoContainer() {
                 border: '2px solid #ffce00',
                 borderRadius: '10px',
                 position: 'absolute',
-                left: '50%',
+                bottom: '0',
+                left: '10%',
                 transform: 'translateX(-50%)',
+                zIndex: 5, // flap보다 위
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: 'bold',
                 color: '#333',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+                pointerEvents: 'none', // 애니메이션 중 클릭 방지
               }}
             >
               복권
@@ -140,7 +192,7 @@ export default function LottoContainer() {
         )}
       </AnimatePresence>
 
-      {/* 실제 복권 */}
+      {/* 복권 긁기 카드 */}
       {!isAnimating && icons.length > 0 && (
         <motion.div
           key="lottoCard"
