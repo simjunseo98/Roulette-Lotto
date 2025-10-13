@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLotto } from './useLotto';
 import LottoCard from './lottoCard';
 import ResultModal from '../resultModal';
-import { COLOR_SCALE } from '@/constants/color';
 import { LottoBtn } from '@/styles/lottoStyle';
+import { Dotted, Highlight, ResultLabel, ResultSub, ResultTitle } from '@/styles/modalStyle';
 
 export default function LottoContainer() {
   const { icons, luckyIcon, rewards, createLotto, revealLotto, resetLotto } = useLotto();
@@ -214,27 +214,13 @@ export default function LottoContainer() {
       {/* 결과 모달 */}
       <ResultModal open={modalOpen} onClose={handleCloseModal}>
         {result && (
-          <div style={{ textAlign: 'center' }}>
-            <h2
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 'bold',
-                color: COLOR_SCALE.GREEN[900],
-              }}
-            >
-              🎉 복권 결과
-            </h2>
-            <p
-              style={{
-                marginTop: '8px',
-                fontSize: '1.2rem',
-                fontWeight: 600,
-                color: COLOR_SCALE.MAIN[500],
-              }}
-            >
-              {result.matchedCount}개 일치 → {result.rewardPoints} 포인트 획득!
-            </p>
-          </div>
+          <ResultLabel>
+            <ResultTitle>🎉 복권 결과</ResultTitle>
+            <Dotted />
+            <ResultSub>
+              <Highlight> {result.matchedCount}</Highlight>개 일치 → <Highlight>{result.rewardPoints}P</Highlight> 획득!
+            </ResultSub>
+          </ResultLabel>
         )}
       </ResultModal>
     </div>
