@@ -15,7 +15,14 @@ export default function LottoContainer() {
   const [isRevealing, setIsRevealing] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const didMountRef = useRef(false);
+  const successSound = useRef<HTMLAudioElement | null>(null);
+  //사운드 초기화
+  useEffect(() => {
+    successSound.current = new Audio('/sounds/success.mp3');
+    successSound.current.volume = 0.6;
+  }, []);
 
+  // 마운트 시점 감지
   useEffect(() => {
     if (!didMountRef.current) {
       didMountRef.current = true;
@@ -48,6 +55,14 @@ export default function LottoContainer() {
       setIsRevealing(false);
     }
   };
+  useEffect(() => {
+    if (result) {
+      if (successSound.current) {
+        successSound.current.currentTime = 0;
+        successSound.current.play();
+      }
+    }
+  }, [result]);
 
   const handleCloseModal = () => {
     setModalOpen(false);

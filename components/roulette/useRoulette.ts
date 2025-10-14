@@ -13,7 +13,14 @@ const POINTER_OFFSET = 90; // 12시 포인터 보정값 (90°) svg는 3시 방�
 
 // 룰렛 훅
 export function useRoulette({ rouletteId,wheelRotate ,segments, onResult }: UseRouletteParams) {
-  const [spinning, setSpinning] = useState(false); // 중복 스핀 방지 여부
+const [spinning, setSpinning] = useState(false); // 중복 스핀 방지 여부
+const tickSound = useRef<HTMLAudioElement | null>(null);
+
+// 사운드 초기화
+useEffect(() => {
+  tickSound.current = new Audio('/sounds/spinCut.mp3'); // 사운드 파일 경로 (public 폴더 기준)
+  tickSound.current.volume = 0.4; // 원한다면 볼륨 조절
+}, []);
 
   // 애니메이션 컨트롤
   const wheelCtrl = useAnimationControls(); //바퀴
@@ -29,6 +36,7 @@ export function useRoulette({ rouletteId,wheelRotate ,segments, onResult }: UseR
 
  /** 핀 충돌 감지 + 포인터 튕김 */
  const detectPinCollision = (currentAngle: number) => {
+  
   const now = performance.now();
 
   const prevAngle = lastAngleCheckRef.current;
@@ -54,7 +62,11 @@ export function useRoulette({ rouletteId,wheelRotate ,segments, onResult }: UseR
   // 동일 섹터에서 여러번 튕김 방지
   if (passedCenter && currentSector !== lastTickRef.current) {
     lastTickRef.current = currentSector;
-
+  // 사운드 재생
+   if (tickSound.current) {
+    tickSound.current.currentTime = 0; // 처음부터
+    tickSound.current.play();
+       }
     const maxBounce = 12;
     const minBounce = 3;
     const maxSpeed = 150;
@@ -154,6 +166,7 @@ export function useRoulette({ rouletteId,wheelRotate ,segments, onResult }: UseR
           colors: [COLOR_SCALE.MAIN[100], COLOR_SCALE.GREEN[700], COLOR_SCALE.WHITE],
         });
       }
+      
       const seg = segments[realIndex];
       onResult?.({
         index: realIndex,
