@@ -1,4 +1,5 @@
-export const ICON_POOL = ['🍎', '🍇', '⭐️', '🍋', '🍀', '🍓', '🍊', '🍉'];
+import { serverSupabase } from '@/lib/serverSupabase'
+import { IconData } from '@/types/lottoType';
 
 // 랜덤으로 n개 뽑기 (중복 없이)
 export function pickRandomUnique<T>(arr: T[], count: number): T[] {
@@ -18,13 +19,25 @@ export function pickRandomUnique<T>(arr: T[], count: number): T[] {
   return copied.slice(0, count);
 }
 
+async function fetchActiveIcons(): Promise<IconData[]> {
+  const { data, error } = await serverSupabase
+    .from('IconPool')
+    .select('id, imageUrl')
+    .eq('isActive', true)
 
-// Lucky 아이콘 2개 뽑기
-export function getLuckyIcons() {
-  return pickRandomUnique(ICON_POOL, 2);
+  if (error || !data) throw new Error('IconPool fetch error');
+  return data.map(icon => ({ id: icon.id, imageUrl: icon.imageUrl}));
 }
 
-// Slot 아이콘 6개 뽑기
-export function getSlotIcons() {
-  return pickRandomUnique(ICON_POOL, 6);
+// DB에서 active 아이콘 ID만 가져와 랜덤 추출
+export async function getSlotIcons(count=6): Promise<{id: string; imageUrl: string}[]> {
+  const icons = await fetchActiveIcons();
+  if (icons.length < count) throw new Error('아이콘 데이터 부족');
+  return pickRandomUnique(icons, count);
+}
+
+export async function getLuckyIcons(count=2): Promise<{id: string; imageUrl: string}[]> {
+  const icons = await fetchActiveIcons();
+  if (icons.length < count) throw new Error('럭키 아이콘 데이터 부족');
+  return pickRandomUnique(icons, count);
 }

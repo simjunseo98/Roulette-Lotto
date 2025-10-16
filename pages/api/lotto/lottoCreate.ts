@@ -25,12 +25,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         rewards: existing.rewards,
       })
     }
+    // 아이콘&리워드 추출
+    const icons = await getSlotIcons();
+    const luckyIcons = await getLuckyIcons();
+    const rewards = await generateRewards(icons.length);
 
-    // 3) 없으면 새로운 복권 생성
-    const luckyIcons = getLuckyIcons();
-    const icons = getSlotIcons();
-    const rewards = generateRewards(icons.length);
-
+    // 3) 새 복권 생성 후 반환
     const { data, error } = await serverSupabase
       .from('Lotto')
       .insert([
@@ -46,7 +46,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .single()
 
     if (error) throw error
-    return res.status(200).json({ lottoId: data.id, icons, luckyIcons, rewards })
+    return res.status(200).json({ lottoId: data.id as string, icons, luckyIcons, rewards })
   } catch (e: any) {
     return res.status(500).json({ error: 'server error', detail: e.message })
   }

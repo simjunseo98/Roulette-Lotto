@@ -7,7 +7,7 @@ import { LottoBtn } from '@/styles/lottoStyle';
 import { Dotted, Highlight, ResultLabel, ResultSub, ResultTitle } from '@/styles/modalStyle';
 
 export default function LottoContainer() {
-  const { icons, luckyIcon, rewards, createLotto, revealLotto, resetLotto } = useLotto();
+  const { icons, luckyIcons, rewards, createLotto, revealLotto, resetLotto } = useLotto();
   const [modalOpen, setModalOpen] = useState(false);
   const [result, setResult] = useState<{ matchedCount: number; rewardPoints: number } | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -16,6 +16,7 @@ export default function LottoContainer() {
   const [isAnimating, setIsAnimating] = useState(false);
   const didMountRef = useRef(false);
   const successSound = useRef<HTMLAudioElement | null>(null);
+
   //사운드 초기화
   useEffect(() => {
     successSound.current = new Audio('/sounds/success.mp3');
@@ -216,9 +217,9 @@ export default function LottoContainer() {
           transition={{ duration: 0.6 }}
         >
           <LottoCard
-            luckyIcon={luckyIcon}
+            luckyIcons={luckyIcons}
             icons={icons}
-            rewards={rewards.map((reward) => reward.label)}
+            rewards={rewards}
             onRevealed={handleReveal}
             enabled={enabled}
             resetKey={resetKey}

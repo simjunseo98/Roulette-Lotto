@@ -33,9 +33,36 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .eq('lottoId', lottoId)
       .maybeSingle()
 
-    if (existing) {
-      return res.status(200).json(existing)
+    // 🎯 아이콘 ID → 이미지 URL 매핑
+    const allIconIds = [
+  ...lotto.icons.map((i: any) => i.id),
+  ...lotto.luckyIcons.map((i: any) => i.id),
+];
+
+    const { data: iconRows, error: iconErr } = await serverSupabase
+      .from('IconPool')
+      .select('id, imageUrl')
+      .in('id', allIconIds)
+
+    if (iconErr || !iconRows) {
+      return res.status(500).json({ error: 'IconPool fetch failed' })
     }
+
+    const iconMap = Object.fromEntries(iconRows.map(row => [row.id, row.imageUrl]))
+
+    if (existing) {
+      return res.status(200).json({
+        result: {
+          matchedCount: existing.matchedCount,
+          rewardPoints: existing.rewardPoints,
+        },
+        icons: lotto.icons,
+        luckyIcons: lotto.luckyIcons,
+        rewards: lotto.rewards,
+        iconMap,
+      })
+    }
+
 
     // 3) 서버에서 결과 계산
     const { matchedCount, rewardPoints } = calculateResult(
@@ -70,7 +97,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .single()
   if (updateError) throw updateError
 console.log('Updated Lotto:', updated)
-    return res.status(200).json(result)
+    return res.status(200).json({
+      ...result,
+      icons: lotto.icons,
+      luckyIcons: lotto.luckyIcons,
+      rewards: lotto.rewards,
+      iconMap, // ID → 이미지 URL 매핑 포함
+    })
   } catch (e: any) {
     return res.status(500).json({ error: 'server error', detail: e.message })
   }

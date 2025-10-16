@@ -1,20 +1,21 @@
 import { useState, useCallback } from 'react';
+import { IconData, RewardData, LottoResult, CreateLottoResponse } from '@/types/lottoType'
 
 export function useLotto() {
-  const [icons, setIcons] = useState<string[]>([]);
-  const [luckyIcon, setLuckyIcon] = useState<string[]>([]);
-  const [rewards, setRewards] = useState<{ label: string; value: number }[]>([]);
-  const [lottoId, setLottoId] = useState<number | null>(null);
+  const [icons, setIcons] = useState<IconData[]>([]);
+  const [luckyIcons, setLuckyIcons] = useState<IconData[]>([]);
+  const [rewards, setRewards] = useState<RewardData[]>([]);
+  const [lottoId, setLottoId] = useState<string | null>(null);
 
   // 서버에서 새로운 복권 발급
   const createLotto = useCallback(async () => {
     const response = await fetch('/api/lotto/lottoCreate', { method: 'POST' })
-    const data = await response.json()
+    const data: CreateLottoResponse = await response.json()
 
     if (response.ok) {
       setLottoId(data.lottoId)
       setIcons(data.icons)
-      setLuckyIcon(data.luckyIcons)
+      setLuckyIcons(data.luckyIcons)
       setRewards(data.rewards)
       console.log('새로운 복권 생성:', data)
     } else {
@@ -23,8 +24,9 @@ export function useLotto() {
   }, [])
 
   // 긁기 완료 후 결과 확인
-  const revealLotto = useCallback(async () => {
+  const revealLotto = useCallback(async ():Promise<LottoResult | null> => {
     if (!lottoId) return null
+
     const response = await fetch('/api/lotto/lottoResult', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -39,16 +41,17 @@ export function useLotto() {
       return null
     }
   }, [lottoId])
+  // 복권 상태 초기화
 const resetLotto = useCallback(() => {
   setIcons([]);
-  setLuckyIcon([]);
+  setLuckyIcons([]);
   setRewards([]);
   setLottoId(null);
 }, []);
 
   return {
     icons,
-    luckyIcon,
+    luckyIcons,
     rewards,
     lottoId,
     resetLotto,
