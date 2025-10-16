@@ -7,7 +7,7 @@ import { LottoBtn } from '@/styles/lottoStyle';
 import { Dotted, Highlight, ResultLabel, ResultSub, ResultTitle } from '@/styles/modalStyle';
 
 export default function LottoContainer() {
-  const { icons, luckyIcons, rewards, createLotto, revealLotto, resetLotto } = useLotto();
+  const { icons, luckyIcons, rewards, createLotto, resultLotto, resetLotto } = useLotto();
   const [modalOpen, setModalOpen] = useState(false);
   const [result, setResult] = useState<{ matchedCount: number; rewardPoints: number } | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -46,7 +46,7 @@ export default function LottoContainer() {
     setIsRevealing(true);
 
     try {
-      const res = await revealLotto();
+      const res = await resultLotto();
       if (res) {
         setResult(res);
         setModalOpen(true);

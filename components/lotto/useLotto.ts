@@ -24,7 +24,7 @@ export function useLotto() {
   }, [])
 
   // 긁기 완료 후 결과 확인
-  const revealLotto = useCallback(async ():Promise<LottoResult | null> => {
+  const resultLotto = useCallback(async ():Promise<LottoResult | null> => {
     if (!lottoId) return null
 
     const response = await fetch('/api/lotto/lottoResult', {
@@ -56,6 +56,6 @@ const resetLotto = useCallback(() => {
     lottoId,
     resetLotto,
     createLotto,
-    revealLotto,
+    resultLotto,
   };
 }

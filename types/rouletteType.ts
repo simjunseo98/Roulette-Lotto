@@ -1,5 +1,12 @@
 import { MotionValue } from "framer-motion";
 
+
+export type RouletteData = {
+  id: number;
+  segments: Segment[];
+  createdAt: string;
+};
+
 export type Segment = {
   id: number;
   label: string;

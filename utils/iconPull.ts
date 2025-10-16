@@ -18,7 +18,7 @@ export function pickRandomUnique<T>(arr: T[], count: number): T[] {
   // 앞에서 count 개만 추출
   return copied.slice(0, count);
 }
-
+// DB에서 active 아이콘 전체 불러오기
 async function fetchActiveIcons(): Promise<IconData[]> {
   const { data, error } = await serverSupabase
     .from('IconPool')
@@ -29,13 +29,14 @@ async function fetchActiveIcons(): Promise<IconData[]> {
   return data.map(icon => ({ id: icon.id, imageUrl: icon.imageUrl}));
 }
 
-// DB에서 active 아이콘 ID만 가져와 랜덤 추출
+// 슬롯머신용 아이콘 n개 랜덤 추출
 export async function getSlotIcons(count=6): Promise<{id: string; imageUrl: string}[]> {
   const icons = await fetchActiveIcons();
   if (icons.length < count) throw new Error('아이콘 데이터 부족');
   return pickRandomUnique(icons, count);
 }
 
+// 럭키 아이콘 2개 랜덤 추출
 export async function getLuckyIcons(count=2): Promise<{id: string; imageUrl: string}[]> {
   const icons = await fetchActiveIcons();
   if (icons.length < count) throw new Error('럭키 아이콘 데이터 부족');
