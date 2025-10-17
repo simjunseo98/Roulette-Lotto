@@ -17,35 +17,35 @@ export type ScratchSurfaceProps = {
 };
 
 // 보상 데이터 타입 정의
-export interface RewardItem {
-  id: string
-  label: string
-  value: number
-  weight: number
-}
+export type RewardItem = {
+  id: string // 리워드 ID(uuid)
+  label: string // 보상 텍스트
+  value: number // 보상 값
+  weight: number // 가중치
+};
 
-// 아이콘 데이터 타입
-export interface IconData {
-  id: string
-  imageUrl: string
-}
+// 아이콘 데이터 
+export type IconData = {
+  id: string // 아이콘 ID(uuid)
+  imageUrl: string // 아이콘 이미지 URL
+};
 
-// 리워드 데이터 타입
-export interface RewardData {
-  label: string
-  value: number
-}
+// 리워드 데이터
+export type RewardData = {
+  label: string // 보상 텍스트
+  value: number // 보상 값
+};
 
-// 복권 결과 타입
-export interface LottoResult {
-  matchedCount: number
-  rewardPoints: number
+// 복권 결과
+export type LottoResult = {
+  matchedCount: number // 맞춘 아이콘 합계
+  rewardPoints: number // 획득한 보상 포인트 합계
 }
-// 복권 생성 API 응답 타입
+// 복권 생성 API 응답 타입 정의
 export type CreateLottoResponse = {
-  lottoId: string;
-  icons: IconData[];
-  luckyIcons: IconData[];
-  rewards: RewardData[];
-  error?: string;
+  lottoId: string; // 복권 ID(uuid)
+  icons: IconData[]; // 랜덤 슬릇(6개)
+  luckyIcons: IconData[]; // 당첨 아이콘(2개)
+  rewards: RewardData[]; // 리워드 데이터
+  error?: string; // 오류 메시지
 };
