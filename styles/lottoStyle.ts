@@ -79,6 +79,7 @@ export const LuckySection = styled.div`
     font-size: 1.5rem;
     color: #444;
   }
+
 `;
 export const IconGrid = styled.div`
   display: grid;
@@ -104,13 +105,13 @@ export const IconGrid = styled.div`
   }
 
   @media (max-width: ${BREAKPOINT.SM}) {
-    gap: 24px;
-    font-size: 2.5rem;
+    gap: 12px;
+    font-size: 1.2rem;
   }
 
   @media (max-width: ${BREAKPOINT.XSM}) {
-    gap: 16px;
-    font-size: 2rem;
+    gap: 12px;
+    font-size: 0.9rem;
   }
 `;
 export const IconSection = styled.div`
@@ -120,8 +121,17 @@ export const IconSection = styled.div`
   justify-content: center;
   margin-top: 8px;
   width: 100%;
+ @media (max-width: ${BREAKPOINT.SM}) {
+    gap: 24px;
+    font-size: 1.2rem;
+  }
 
+  @media (max-width: ${BREAKPOINT.XSM}) {
+    gap: 16px;
+    font-size: 2rem;
+  }
 `;
+
 
 export const LottoBtn = styled.button`
   z-index: 10;

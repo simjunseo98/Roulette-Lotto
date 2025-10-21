@@ -1,6 +1,7 @@
 import { Card, IconGrid, IconSection, Layout, LuckySection, LuckyTicket } from '@/styles/lottoStyle';
 import ScratchSurface from '../lotto/scratchSurface';
 import { LotteryCardProps } from '@/types/lottoType';
+import Image from 'next/image';
 
 const LottoCard = ({ icons, luckyIcons, rewards, onRevealed, enabled, resetKey }: LotteryCardProps) => {
   return (
@@ -10,11 +11,13 @@ const LottoCard = ({ icons, luckyIcons, rewards, onRevealed, enabled, resetKey }
         <LuckySection>
           <div>
             {luckyIcons.map((icon, idx) => (
-              <img
+              <Image
                 key={idx}
                 src={icon.imageUrl}
                 alt={`lucky-${icon.id}`}
-                style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                width={40}
+                height={30}
+                style={{ objectFit: 'contain' }}
               />
             ))}
           </div>
@@ -24,10 +27,13 @@ const LottoCard = ({ icons, luckyIcons, rewards, onRevealed, enabled, resetKey }
         <IconGrid>
           {icons.map((icon, idx) => (
             <div key={idx}>
-              <img
+              <Image
+                className="icon-image"
                 src={icon.imageUrl}
                 alt={`icon-${icon.id}`}
-                style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                width={40}
+                height={30}
+                style={{ objectFit: 'contain' }}
               />
               <IconSection>
                 <span>{rewards[idx]?.label}</span>
